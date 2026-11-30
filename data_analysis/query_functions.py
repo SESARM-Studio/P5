@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from functools import lru_cache
 import os
 from supabase import create_client, Client
 
@@ -18,20 +19,21 @@ def create_supabase_connection():
 
 # Query structure: Contains a list variable called "data", that is a list of dictionaries.
 # The index of the list represents the row number, the key (dictionary) is the name of the column, and the value (dictionary) is the data point of the column and row
+@lru_cache(maxsize=None)
 def query_test_training_result(supabase):
     return (
         supabase.table("training_result")
         .select("*")
         .execute()
     )
-
+@lru_cache(maxsize=None)
 def query_distinct_training_epoch_no(supabase):
     return (
         supabase.table("distinct_training_result_epoch_no")
         .select("*")
         .execute()
     )
-
+@lru_cache(maxsize=None)
 def query_last_training_epoch_accuracies(supabase, last_epoch):
     return (
         supabase.table("training_result")
@@ -40,7 +42,7 @@ def query_last_training_epoch_accuracies(supabase, last_epoch):
         .execute()
     )
 
-
+@lru_cache(maxsize=None)
 def query_epoch_accuracies_experiment_1(supabase, epoch):
     """
     Returns training_id, seed, epoch_no, accuracy (testing) for seed 1-200 in experiment 1 for the specified epoch. 
@@ -55,7 +57,7 @@ def query_epoch_accuracies_experiment_1(supabase, epoch):
         .order("seed", desc=False)
         .execute()
     )
-
+@lru_cache(maxsize=None)
 def query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch):
     """
     Returns training_id, seed, epoch_no, accuracy (testing) for seed 201-500 in experiment 2 for the specified epoch. 
@@ -70,7 +72,7 @@ def query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch):
         .execute()
     )
 
-
+@lru_cache(maxsize=None)
 def query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch):
     """
     Returns training_id, seed, epoch_no, accuracy (testing) for seed 1-500 in experiment 2 for the specified epoch. 
@@ -85,6 +87,7 @@ def query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch):
         .execute()
     )
 
+@lru_cache(maxsize=None)
 def query_epoch_accuracies_experiment_3(supabase, epoch):
     """
     Returns training_id, seed, epoch_no, validation accuracy for seed 1-200 in experiment 3 for the specified epoch. 
