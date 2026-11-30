@@ -8,11 +8,6 @@ FIRST_EXPERIMENT_NO = 1
 SECOND_EXPERIMENT_NO = 2
 THIRD_EXPERIMENT_NO = 3
 
-PDF_STEPSIZE = 0.05 # The stepsize for the np.arange x-values for the pdf.
-HISTOGRAM_BINS = 20
-
-
-
 def create_supabase_connection():
     # Load environment variables from .env
     load_dotenv()
