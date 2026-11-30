@@ -60,9 +60,9 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
     min_rankings.append(
       min(epoch_ranking, key=lambda seed: seed['rank'])['rank']
     )
-
+  
   max_rank = max(max_rankings)
-  min_rank = min(max_rankings)
+  min_rank = min(min_rankings)
 
   plt.legend()
   plt.xlabel("Epoch")
