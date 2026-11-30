@@ -9,7 +9,7 @@ from data_analysis.ranking_data_analysis.choice_enum import Choice
 
 EPOCHS_NO_STNDRD = 60
 EPOCHS_NO_EXPERIMENT_3 = 150
-
+Y_AXIS_RANK_TICKS_INCREMENT = 5
 
 def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]], data_flag: Choice):
   """
@@ -50,10 +50,24 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
     # plt.step(epoch_x_values, rank_y_values, where="mid", linewidth=2, label="seed " + str(seed_rank_positions[epoch][seed]['seed'])) # Stair graph
     plt.plot(epoch_x_values, rank_y_values, linewidth=2, label="seed " + str(seed_rank_positions[epoch][seed]['seed'])) # Default point plot graph
 
+  # Finding max. and min. rank of the provided data
+  max_rankings = [] # Contain max rank of each epoch
+  min_rankings = [] # Contain min rank of each epoch
+  for epoch_ranking in seed_rank_positions:
+    max_rankings.append(
+      max(epoch_ranking, key=lambda seed: seed['rank'])['rank']
+    )
+    min_rankings.append(
+      min(epoch_ranking, key=lambda seed: seed['rank'])['rank']
+    )
+
+  max_rank = max(max_rankings)
+  min_rank = min(max_rankings)
+
   plt.legend()
   plt.xlabel("Epoch")
   plt.ylabel("Accuracy-based rank")
-  plt.yticks(list(range(1,seeds_no+1))) # y-value increments listed on y-axis
+  plt.yticks(list(range(min_rank, max_rank, Y_AXIS_RANK_TICKS_INCREMENT))) # y-value increments listed on y-axis
   plt.show()
 
 
