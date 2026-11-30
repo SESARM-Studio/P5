@@ -74,29 +74,21 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
       query_data.append({SEED_COLUMN_NAME: query_data_raw[k][SEED_COLUMN_NAME], accuracy_column_name: query_data_raw[k][training_result_table_name][0][accuracy_column_name]})
 
     # Conduct ranking relative only to selected seeds
-    if relative_ranking: 
+    if (relative_ranking and len(seed_selection) > 0): 
       query_data = [row for row in query_data if row['seed'] in seed_selection]
       no_seeds = len(seed_selection)
+
 
     # Accuracy will remain unchanged (set to accuracy used in previous ranking) if change in ranking is below the tolerance.
     if (i > 0):
       for l in range(no_seeds):
-        # print("epoch: " + str(i))
-        # print("seed no: " + str(query_data[l][SEED_COLUMN_NAME]))
-        # print("current: " + str(query_data[l][accuracy_column_name]))
-        # print("prior: " + str(seed_rank_positions[i-1][l][accuracy_column_name]))
         accuracy_delta = abs(query_data[l][accuracy_column_name] - seed_rank_positions[i-1][l][accuracy_column_name])
-        # accuracy_delta_percent = abs((query_data[l][accuracy_column_name] - seed_rank_positions[i-1][l][accuracy_column_name]) / seed_rank_positions[i-1][l][accuracy_column_name])*100
-        # print(accuracy_delta)
             
         if (accuracy_delta < accuracy_tolerance):
-          # print("true")
           query_data[l][accuracy_column_name] = seed_rank_positions[i-1][l][accuracy_column_name]
-          # print(query_data[l][accuracy_column_name])
 
     # Sorts on accuracy
     query_data.sort(key=lambda row: row[accuracy_column_name], reverse = True) # reverse enforces descending order
-
     rank = 1
     for j in range(no_seeds): # ret no_seeds til seeds_no - Spillemester Maren
       # Index of seed in query_data (sorted by accuracy) is equal to its rank (index + 1)
@@ -201,3 +193,4 @@ def rbo(list_a: List[str], list_a_accuracies: List[float], list_b: List[str], li
   df_b["score"] = list_b_accuracies
 
   return pta.rbo(df_a, df_b, p)
+
