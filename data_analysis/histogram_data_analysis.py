@@ -63,4 +63,6 @@ ax.plot(list_accuracy_data, y_zeroes, **plot_style)
 ax.set_xlabel(f"{performance_metric_choice}")
 ax.set_ylabel("Density")
 
+plt.title(f"Experiment {experiment_choice} - Histogram")
+
 plt.show()
