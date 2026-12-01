@@ -26,9 +26,9 @@ result_best_epoch_accuracies = query_training_best_accuracies_experiment(supabas
 
 # result_last_epoch_accuracies or result_best_epoch_accuracies contains a list of each row as a dictionary,
 # this makes it into a numpy array of just the accuracies.
-if accuracy_choice == 1:
+if accuracy_choice == "last_epoch":
     list_accuracy_data = np.array([row["accuracy"] for row in result_last_epoch_accuracies if "accuracy" in row])
-else:
+elif accuracy_choice == "best_epoch":
     list_accuracy_data = np.array([row["max"] for row in result_best_epoch_accuracies.data if "max" in row])
 
 list_accuracy_data *= 100 # Multiply decimal values to become percentage values

@@ -21,4 +21,4 @@ def prompt_chose_accuracy():
             print("Invalid input.")
         else:
             valid_input = True
-    return accuracy_choice
+    return "last_epoch" if accuracy_choice == 1 else "best_epoch"
