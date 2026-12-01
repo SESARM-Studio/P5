@@ -1,8 +1,9 @@
 import numpy as np
-from query_functions import create_supabase_connection, query_distinct_training_epoch_no, query_last_training_epoch_accuracies
+import heapq
+from query_functions import *
+from prompt_functions import *
 from scipy.stats import skewnorm
 from scipy.stats import skew
-import heapq
 
 def bernoulli_trial(success_probability, confidence):
     min_sample_size = np.ceil(np.log(1-confidence) / np.log(1-success_probability))
@@ -10,15 +11,27 @@ def bernoulli_trial(success_probability, confidence):
 
 supabase = create_supabase_connection()
 
+# Prompt user for input
+experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
+
 # Query the database to get a list of dictionaries with epochs number
-result_epochs_no_query = query_distinct_training_epoch_no(supabase)
-list_epochs_no = [row["epoch_no"] for row in result_epochs_no_query.data if "epoch_no" in row]
+result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)
+list_epochs_no = [row["epoch_no"] for row in result_epochs_no_query if "epoch_no" in row]
 last_epoch = max(list_epochs_no)
 
-result_last_epoch_accuracies = query_last_training_epoch_accuracies(supabase, last_epoch)
-# result_last_epoch_accuracies.data contains a list of each row as a dictionary, this makes it into a numpy array of just the accuracies.
-list_accuracy_data = np.array([row["accuracy"] for row in result_last_epoch_accuracies.data if "accuracy" in row])
-list_accuracy_data *= 100 # Multiply decimal values to become percentage values
+# Retrieve the data from a specific experiment using our query functions from query_functions.py
+result_last_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
+
+# Prompt user for the performance metric (e.g validation loss or test accuracy)
+performance_metric_choice = prompt_user_performance_metric(experiment_choice)
+
+# result_last_epoch_accuracies contains a list of each row as a dictionary, this makes it into a numpy array of just the accuracies.
+list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+if performance_metric_choice.endswith("accuracy"):
+    list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
+
+
+
 
 # Calculate basic data analysis values
 min_accuracy = min(list_accuracy_data)
@@ -28,8 +41,8 @@ empirical_std = np.std(list_accuracy_data)
 empirical_skew = skew(list_accuracy_data)
 
 print(" --- Empirical based on results ---")
-print("Minimum accuracy:", min_accuracy)
-print("Maximum accuracy:", max_accuracy)
+print(f"Minimum {performance_metric_choice}:", min_accuracy)
+print(f"Maximum {performance_metric_choice}:", max_accuracy)
 print("Empirical mean:", round(empirical_mean,2))
 print("Empirical std:", round(empirical_std,2))
 print("Empirical skew:", round(empirical_skew,2))

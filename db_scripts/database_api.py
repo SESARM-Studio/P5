@@ -2,29 +2,31 @@ from datetime import datetime, timezone
 from db_scripts.validation import validate_integer, validate_client, validate_results, validate_string, validate_response
 
 ### Database API ###
-
-# temporary functions to insert results into the database
-def results_to_dict(training_id, results):
-    return [
-        {"training_id": training_id, "epoch_no": epoch, "accuracy": accuracy}
-        for epoch, accuracy in results
-    ]
-
-### Permanent functions handling database operations for training runs and results ###
+def results_to_dict(training_id, results, experiment_no):
+    if experiment_no == 3:
+        return [
+            {"training_id": training_id, "epoch_no": epoch, "test_accuracy": test_accuracy, "validation_accuracy": validation_accuracy, "training_accuracy": training_accuracy, "validation_loss": validation_loss, "training_loss": training_loss, "test_loss": test_loss}
+            for epoch, test_accuracy, validation_accuracy, training_accuracy, validation_loss, training_loss, test_loss in results
+        ]
+    else:
+        return [
+            {"training_id": training_id, "epoch_no": epoch, "accuracy": accuracy}
+            for epoch, accuracy in results
+        ]
 
 # Login to the database
 def database_login(user):
     client = None
-    #Ensure proper login with correct permissions
+    # Ensure proper login with correct permissions
     return client
 
 
 # Insert a training run with related configuration details and produce a warning if the seed is already used with that configuration
-def initialize_training (client, seed, config_id, user_name):
+def initialize_training (client, seed, config_id, user_name, experiment_no):
     validate_client(client)
 
     # Check that parameters are ready to be inserted into the database
-    validate_integer(seed)
+    validate_integer(seed, "seed")
     validate_string(config_id, "config_id", allow_space_in_string=False)
     validate_string(user_name, "user_name",allow_space_in_string=True)
 
@@ -32,8 +34,9 @@ def initialize_training (client, seed, config_id, user_name):
     try:
         response = (
             client.table("training_run")
-            .insert({"config_id": config_id, "run_by": user_name, "seed": seed, "start_time": datetime.now().isoformat()})
-            .select("training_id")
+            .insert({"config_id": config_id, "run_by": user_name, "seed": seed,
+                     "start_time": datetime.now().isoformat(), "experiment_no": experiment_no})
+            .select("*")
             .execute()
         )
 
@@ -48,8 +51,8 @@ def initialize_training (client, seed, config_id, user_name):
 
     return result['training_id']
 
-#Insert the results and update the status of the training run.
-def finalize_training (client, training_id, results, end_time):
+# Insert the results and update the status of the training run.
+def finalize_training (client, training_id, results, end_time, experiment_no):
     success_insert = False
     success_update = False
 
@@ -60,12 +63,13 @@ def finalize_training (client, training_id, results, end_time):
     validate_results(results)
     validate_string(end_time, "end_time", allow_space_in_string=True)
 
-    finalized_results = results_to_dict(training_id, results)
+    finalized_results = results_to_dict(training_id, results, experiment_no)
 
     # Insert results to the database
+    table_name = "training_result_convergence" if experiment_no == 3 else "training_result"
     try:
         response_insert = (
-                    client.table("training_result")
+                    client.table(table_name)
                     .insert(finalized_results)
                     .execute()
                 )
@@ -90,14 +94,12 @@ def finalize_training (client, training_id, results, end_time):
 
         if len(response_update.data) == 1: # Supabase returns the affected rows in the .data part as a list of dictionaries
             update_result = response_update.data[0] # Supabase always returns the affected rows as list of dictionaries even if there is only 1 row.
-            if  update_result["training_id"] == training_id and update_result["end_time"] == end_time.replace(tzinfo=timezone.utc):
+            if  update_result["training_id"] == training_id:
                 success_update = True
             else:
-                print("The training ID and/or the end time does not match the row that got changed in the database")
+                print("The training ID does not match the row that got changed in the database")
                 print(f"Training ID from training: {training_id}")
                 print(f"Training ID from database: {update_result['training_id']}")
-                print(f"End time from training: {end_time.replace(tzinfo=timezone.utc)}")
-                print(f"End time from database: {update_result['end_time']}")
                 success_update = False
         else:
             print(f"{len(response_update.data)} rows got updated when only 1 should")
@@ -110,7 +112,7 @@ def finalize_training (client, training_id, results, end_time):
     else:
         return False
 
-#Must return a list with the final accuracy of all finalized experiments with a unique pair of configuration and seed and produce a warning if there are experiments that are not yet finalized.
+# Must return a list with the final accuracy of all finalized experiments with a unique pair of configuration and seed and produce a warning if there are experiments that are not yet finalized.
 def collect_final_results (client):
     results = []  
     
