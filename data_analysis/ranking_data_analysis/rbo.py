@@ -9,12 +9,12 @@ from data_analysis.ranking_data_analysis.choice_enum import Choice
 
 supabase = create_supabase_connection()
 
-EPOCHS_NO_STNDRD = 60
-EPOCHS_NO_EXPERIMENT_3 = 150
-SEEDS_NO_EXPERIMENT_1 = 200
-SEEDS_NO_EXPERIMENT_2_NEW = 300
-SEEDS_NO_EXPERIMENT_2_TOTAL = 500
-SEEDS_NO_EXPERIMENT_3 = 200
+EPOCHS_AMOUNT_STNDRD = 60
+EPOCHS_AMOUNT_EXPERIMENT_3 = 150
+SEEDS_AMOUNT_EXPERIMENT_1 = 200
+SEEDS_AMOUNT_EXPERIMENT_2_NEW = 300
+SEEDS_AMOUNT_EXPERIMENT_2_TOTAL = 500
+SEEDS_AMOUNT_EXPERIMENT_3 = 200
 SEED_COLUMN_NAME = "seed"
 
 
@@ -27,43 +27,43 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
   --------------
   seed_selecttion: if non-empty, only seeds in this list is included in the analysis. If empty, all seeds are considered in the chosen dataset.
   """
-  epochs_no: int
-  no_seeds: int
+  epochs_amount: int
+  seed_amount: int
   training_result_table_name: str
   accuracy_column_name: str
   query_function: function
 
   match data_flag:
     case Choice.EXPERIMENT_1:
-      epochs_no = EPOCHS_NO_STNDRD
-      no_seeds = SEEDS_NO_EXPERIMENT_1
+      epochs_amount = EPOCHS_AMOUNT_STNDRD
+      seed_amount = SEEDS_AMOUNT_EXPERIMENT_1
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
       query_function = query_epoch_accuracies_experiment_1
     
     case Choice.EXPERIMENT_2_300_SEEDS:
-      epochs_no = EPOCHS_NO_STNDRD
-      no_seeds = SEEDS_NO_EXPERIMENT_2_NEW
+      epochs_amount = EPOCHS_AMOUNT_STNDRD
+      seed_amount = SEEDS_AMOUNT_EXPERIMENT_2_NEW
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
       query_function = query_epoch_accuracies_experiment_2_300_seeds
 
     case Choice.EXPERIMENT_2_500_SEEDS:
-      epochs_no = EPOCHS_NO_STNDRD
-      no_seeds = SEEDS_NO_EXPERIMENT_2_TOTAL
+      epochs_amount = EPOCHS_AMOUNT_STNDRD
+      seed_amount = SEEDS_AMOUNT_EXPERIMENT_2_TOTAL
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
       query_function = query_epoch_accuracies_experiment_2_500_seeds
 
     case Choice.EXPERIMENT_3:
-      epochs_no = EPOCHS_NO_EXPERIMENT_3
-      no_seeds = SEEDS_NO_EXPERIMENT_3
+      epochs_amount = EPOCHS_AMOUNT_EXPERIMENT_3
+      seed_amount = SEEDS_AMOUNT_EXPERIMENT_3
       training_result_table_name = "training_result_convergence"
       accuracy_column_name = "validation_accuracy"
       query_function = query_epoch_accuracies_experiment_3
 
   seed_rank_positions = []
-  for i in range(epochs_no):
+  for i in range(epochs_amount):
     query_data_raw = query_function(supabase=supabase, epoch=i).data
     epoch_ranking = []
     
@@ -76,12 +76,12 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
     # Conduct ranking relative only to selected seeds
     if (relative_ranking and len(seed_selection) > 0): 
       query_data = [row for row in query_data if row['seed'] in seed_selection]
-      no_seeds = len(seed_selection)
+      seed_amount = len(seed_selection)
 
 
     # Accuracy will remain unchanged (set to accuracy used in previous ranking) if change in ranking is below the tolerance.
     if (i > 0):
-      for l in range(no_seeds):
+      for l in range(seed_amount):
         accuracy_delta = abs(query_data[l][accuracy_column_name] - seed_rank_positions[i-1][l][accuracy_column_name])
             
         if (accuracy_delta < accuracy_tolerance):
@@ -90,7 +90,7 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
     # Sorts on accuracy
     query_data.sort(key=lambda row: row[accuracy_column_name], reverse = True) # reverse enforces descending order
     rank = 1
-    for j in range(no_seeds): # ret no_seeds til seeds_no - Spillemester Maren
+    for j in range(seed_amount):
       # Index of seed in query_data (sorted by accuracy) is equal to its rank (index + 1)
       # If two seeds have the same accuracy, they get the same rank. Dense rank is used, meaning:
       # Seed: accuracy : rank
@@ -110,9 +110,9 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
   return seed_rank_positions
         
 
-def rbo_between_specific_epochs(epoch_no_a: int, epoch_no_b: int, data_flag: Choice, p: float):
+def rbo_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice, p: float):
   """
-  Returns the rank-biased overlap for all seeds between two specified epochs, epoch_no_a and epoch_no_a.\n
+  Returns the rank-biased overlap for all seeds between two specified epochs, epoch_number_a and epoch_number_a.\n
   p is the persistance parameter used for Rank-Biased Overlap.\n
   """
   
@@ -132,26 +132,26 @@ def rbo_between_specific_epochs(epoch_no_a: int, epoch_no_b: int, data_flag: Cho
     case Choice.EXPERIMENT_1:
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
-      result_epoch_data_a = query_epoch_accuracies_experiment_1(supabase, epoch_no_a)
-      result_epoch_data_b = query_epoch_accuracies_experiment_1(supabase, epoch_no_b)
+      result_epoch_data_a = query_epoch_accuracies_experiment_1(supabase, epoch_number_a)
+      result_epoch_data_b = query_epoch_accuracies_experiment_1(supabase, epoch_number_b)
     
     case Choice.EXPERIMENT_2_300_SEEDS:
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
-      result_epoch_data_a = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_no_a)
-      result_epoch_data_b = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_no_b)
+      result_epoch_data_a = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_number_a)
+      result_epoch_data_b = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_number_b)
 
     case Choice.EXPERIMENT_2_500_SEEDS:
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
-      result_epoch_data_a = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_no_a)
-      result_epoch_data_b = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_no_b)
+      result_epoch_data_a = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_number_a)
+      result_epoch_data_b = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_number_b)
 
     case Choice.EXPERIMENT_3:
       training_result_table_name = "training_result_convergence"
       accuracy_column_name = "validation_accuracy"
-      result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_no_a)
-      result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_no_b)
+      result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_number_a)
+      result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_number_b)
 
 
   for entry in result_epoch_data_a.data:

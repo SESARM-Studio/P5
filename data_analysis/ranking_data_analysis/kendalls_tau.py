@@ -61,9 +61,9 @@ def kendalls_tau_b(list1, list2):
     return (concordant - discordant) / denominator
 
 
-def kendalls_tau_b_between_specific_epochs(epoch_no_a: int, epoch_no_b: int, data_flag: Choice):
+def kendalls_tau_b_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice):
     """
-    Returns the rank-biased overlap for all seeds between two specified epochs, epoch_no_a and epoch_no_a.\n
+    Returns the rank-biased overlap for all seeds between two specified epochs, epoch_number_a and epoch_number_a.\n
     p is the persistance parameter used for Rank-Biased Overlap.\n
     --------------
     data_flag = 0 // experiment 1 data\n
@@ -83,26 +83,26 @@ def kendalls_tau_b_between_specific_epochs(epoch_no_a: int, epoch_no_b: int, dat
         case Choice.EXPERIMENT_1:
             training_result_table_name = "training_result"
             accuracy_column_name = "accuracy"
-            result_epoch_data_a = query_epoch_accuracies_experiment_1(supabase, epoch_no_a)
-            result_epoch_data_b = query_epoch_accuracies_experiment_1(supabase, epoch_no_b)
+            result_epoch_data_a = query_epoch_accuracies_experiment_1(supabase, epoch_number_a)
+            result_epoch_data_b = query_epoch_accuracies_experiment_1(supabase, epoch_number_b)
 
         case Choice.EXPERIMENT_2_300_SEEDS:
             training_result_table_name = "training_result"
             accuracy_column_name = "accuracy"
-            result_epoch_data_a = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_no_a)
-            result_epoch_data_b = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_no_b)
+            result_epoch_data_a = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_number_a)
+            result_epoch_data_b = query_epoch_accuracies_experiment_2_300_seeds(supabase, epoch_number_b)
 
         case Choice.EXPERIMENT_2_500_SEEDS:
             training_result_table_name = "training_result"
             accuracy_column_name = "accuracy"
-            result_epoch_data_a = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_no_a)
-            result_epoch_data_b = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_no_b)
+            result_epoch_data_a = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_number_a)
+            result_epoch_data_b = query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch_number_b)
 
         case Choice.EXPERIMENT_3:
             training_result_table_name = "training_result_convergence"
             accuracy_column_name = "validation_accuracy"
-            result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_no_a)
-            result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_no_b)
+            result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_number_a)
+            result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_number_b)
 
 
 

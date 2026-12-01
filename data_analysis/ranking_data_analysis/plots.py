@@ -7,8 +7,8 @@ from data_analysis.ranking_data_analysis.rbo import *
 from data_analysis.ranking_data_analysis.choice_enum import Choice
 
 
-EPOCHS_NO_STNDRD = 60
-EPOCHS_NO_EXPERIMENT_3 = 150
+EPOCHS_AMOUNT_STNDRD = 60
+EPOCHS_AMOUNTS_EXPERIMENT_3 = 150
 
 
 def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]], data_flag: Choice):
@@ -16,31 +16,31 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
   Returns a 2D array that contains the rank position of each seed for each epoch.\n
   """
   
-  epochs_no: int
-  seeds_no: int
+  epochs_amount: int
+  seeds_amount: int
 
   match data_flag:
     case Choice.EXPERIMENT_1:
-      epochs_no = EPOCHS_NO_STNDRD
+      epochs_amount = EPOCHS_AMOUNT_STNDRD
 
     case Choice.EXPERIMENT_2_300_SEEDS:
-      epochs_no = EPOCHS_NO_STNDRD
+      epochs_amount = EPOCHS_AMOUNT_STNDRD
 
     case Choice.EXPERIMENT_2_500_SEEDS:
-      epochs_no = EPOCHS_NO_STNDRD
+      epochs_amount = EPOCHS_AMOUNT_STNDRD
     
     case Choice.EXPERIMENT_3:
-      epochs_no = EPOCHS_NO_EXPERIMENT_3
+      epochs_amount = EPOCHS_AMOUNTS_EXPERIMENT_3
 
   # Use ranking data for epoch 0 to define number of included seed (must be the same across all epochs)
-  seeds_no = len(seed_rank_positions[0]) 
+  seeds_amount = len(seed_rank_positions[0]) 
 
   # Generate plots for each seed rank across epochs
-  epoch_x_values = list(range(epochs_no))
-  for seed in range(seeds_no):
+  epoch_x_values = list(range(epochs_amount))
+  for seed in range(seeds_amount):
 
     rank_y_values = []
-    for epoch in range(epochs_no):
+    for epoch in range(epochs_amount):
       rank_y_values.append(int(seed_rank_positions[epoch][seed]['rank']))
     
     # Print average rank for this seed
@@ -53,7 +53,7 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
   plt.legend()
   plt.xlabel("Epoch")
   plt.ylabel("Accuracy-based rank")
-  plt.yticks(list(range(1,seeds_no+1))) # y-value increments listed on y-axis
+  plt.yticks(list(range(1,seeds_amount+1))) # y-value increments listed on y-axis
   plt.show()
 
 
