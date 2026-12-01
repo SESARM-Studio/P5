@@ -18,7 +18,7 @@ SEEDS_AMOUNT_EXPERIMENT_3 = 200
 SEED_COLUMN_NAME = "seed"
 
 
-def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool, seed_selection: List[int], accuracy_tolerance: float):
+def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choice, seed_selection: List[int], accuracy_tolerance: float):
   """
   Returns a 2D array that contains the rank position of each seed for each epoch.\n
   --------------
@@ -74,7 +74,7 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
       query_data.append({SEED_COLUMN_NAME: query_data_raw[k][SEED_COLUMN_NAME], accuracy_column_name: query_data_raw[k][training_result_table_name][0][accuracy_column_name]})
 
     # Conduct ranking relative only to selected seeds
-    if (relative_ranking and len(seed_selection) > 0): 
+    if ((relative_ranking == Choice.RELATIVE_RANKING) and (len(seed_selection) > 0)): 
       query_data = [row for row in query_data if row['seed'] in seed_selection]
       seed_amount = len(seed_selection)
 
@@ -104,8 +104,12 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: bool,
 
     # Sorts on seed in ascending order
     epoch_ranking.sort(key=lambda row: row['seed'])
-    if len(seed_selection) > 0: epoch_ranking = [row for row in epoch_ranking if row['seed'] in seed_selection] # Redundant if relative_ranking is True in check further above.
     seed_rank_positions.append(epoch_ranking)
+
+  # If any specific seeds were selected, the rest is sorted away
+  if (len(seed_selection) > 0):
+    for (epoch,epoch_ranking) in enumerate(seed_rank_positions):
+      seed_rank_positions[epoch] = [row for row in epoch_ranking if row['seed'] in seed_selection]
 
   return seed_rank_positions
         

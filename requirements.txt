@@ -65,7 +65,7 @@ torchvision==0.29.1
 typing-extensions==4.16.0
 
 # Ranked data analysis
-tpying==3.7.4.3
+typing==3.7.4.3
 pandas==3.0.6
 pyterrier_alpha==0.16.5
 

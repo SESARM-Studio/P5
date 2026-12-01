@@ -7,9 +7,9 @@ from data_analysis.ranking_data_analysis.choice_enum import Choice
 def choose_analysis():
   while(True):
     print("Choose an analysis")
-    print("""
-        0. Rank seeds over epochs (2D step-ladder graph)\n
-        1. Compare epochs on seed rankings (3D graph or specific epoch rank comparison)\n
+    print(f"""
+        {Choice.TWODEE_METHOD.value}. Rank seeds over epochs (2D step-ladder graph)\n
+        {Choice.COMPARE_EPOCHS.value}. Compare epochs on seed rankings (3D graph or specific epoch rank comparison)\n
       """)
     analysis_choice = Choice(int(input()))
     if analysis_choice not in [Choice.TWODEE_METHOD, Choice.COMPARE_EPOCHS]:
@@ -21,11 +21,11 @@ def choose_analysis():
 def choose_dataset():
   while(True):
     print("Choose dataset")
-    print("""
-        2. Experiment 1\n
-        3. Experiment 2 (300 new seeds)\n
-        4. Experiment 2 (all 500 seeds)\n
-        5. Experiment 3
+    print(f"""
+        {Choice.EXPERIMENT_1.value}. Experiment 1\n
+        {Choice.EXPERIMENT_2_300_SEEDS.value}. Experiment 2 (300 new seeds)\n
+        {Choice.EXPERIMENT_2_500_SEEDS.value}. Experiment 2 (all 500 seeds)\n
+        {Choice.EXPERIMENT_3.value}. Experiment 3
       """)
     dataset_choice = Choice(int(input()))
     if dataset_choice not in [Choice.EXPERIMENT_1, Choice.EXPERIMENT_2_300_SEEDS, Choice.EXPERIMENT_2_500_SEEDS, Choice.EXPERIMENT_3]:
@@ -37,9 +37,9 @@ def choose_dataset():
 def choose_seed_range():
   while(True):
     print("Choose seed range")
-    print("""
-        6. All in dataset\n
-        7. Specify specific seeds\n
+    print(f"""
+        {Choice.ALL_SEEDS.value}. All in dataset\n
+        {Choice.SPECIFY_SEEDS.value}. Specify specific seeds\n
       """)
     seed_range_choice = Choice(int(input()))
     if seed_range_choice not in [Choice.ALL_SEEDS, Choice.SPECIFY_SEEDS]:
@@ -51,11 +51,11 @@ def choose_seed_range():
 def choose_rank_approach():
   while(True):
     print("Choose an approach")
-    print("""
-        0. Rank compared to all seeds in dataset\n
-        1. Rank relative to selected seeds\n
+    print(f"""
+        {Choice.RANKED_COMPARED_ALL_SEEDS.value}. Rank compared to all seeds in dataset\n
+        {Choice.RELATIVE_RANKING.value}. Rank relative to selected seeds\n
       """)
-    ranking_approach_choice = Choice(bool(int(input())))
+    ranking_approach_choice = Choice(int(input()))
     if ranking_approach_choice not in [Choice.RANKED_COMPARED_ALL_SEEDS, Choice.RELATIVE_RANKING]:
       continue
     else:
@@ -75,9 +75,9 @@ def specify_accuracy_tolerance():
 def choose_epoch_comparison_approach():
   while(True):
     print("Choose an approach")
-    print("""
-        8. Choose two specific epochs to compare on seed rankings\n
-        9. Visualise all epoch-to-epoch rank comparisons in 3D\n
+    print(f"""
+        {Choice.COMPARE_TWO_EPOCHS.value}. Choose two specific epochs to compare on seed rankings\n
+        {Choice.THREEDEE_METHOD.value}. Visualise all epoch-to-epoch rank comparisons in 3D\n
       """)
     epoch_comparison_approach = Choice(int(input()))
     if epoch_comparison_approach not in [Choice.COMPARE_TWO_EPOCHS, Choice.THREEDEE_METHOD]:
@@ -111,9 +111,9 @@ def specify_epochs(dataset_choice):
 def choose_comparison_method():
   while (True):
     print("Choose a ranked list comparison method")
-    print("""
-        10. Rank-Biased Overlap\n
-        11. Kendall-Tau\n
+    print(f"""
+        {Choice.RBO.value}. Rank-Biased Overlap\n
+        {Choice.KENDALL_TAU.value}. Kendall-Tau\n
       """)
     comparison_method_choice = Choice(int(input()))
     if comparison_method_choice not in [Choice.RBO, Choice.KENDALL_TAU]:
