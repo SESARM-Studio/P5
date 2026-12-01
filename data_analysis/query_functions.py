@@ -2,7 +2,11 @@ from dotenv import load_dotenv
 import os
 from supabase import create_client, Client, ClientOptions
 
-CONVERGENCE_EXPERIMENT_NO = 3
+FIRST_ROW = 0
+
+FIRST_EXPERIMENT_NO = 1
+SECOND_EXPERIMENT_NO = 2
+THIRD_EXPERIMENT_NO = 3
 
 def create_supabase_connection():
     # Load environment variables from .env
@@ -18,7 +22,7 @@ def create_supabase_connection():
 # Query structure: Contains a list variable called "data", that is a list of dictionaries.
 # The index of the list represents the row number, the key (dictionary) is the name of the column, and the value (dictionary) is the data point of the column and row
 def query_training_result_experiment(supabase, experiment_no):
-    if experiment_no == CONVERGENCE_EXPERIMENT_NO:
+    if experiment_no == THIRD_EXPERIMENT_NO:
         response = (
             supabase.table("training_result_convergence")
             .select("*")
@@ -41,19 +45,27 @@ def query_training_result_experiment(supabase, experiment_no):
 
         return data
 
-def query_distinct_training_epoch_no(supabase):
-    response = (
-        supabase.table("distinct_training_result_epoch_no")
-        .select("*")
-        .execute()
-    )
+def query_distinct_training_epoch_no(supabase, experiment_no):
+    if experiment_no == THIRD_EXPERIMENT_NO:
+        response = (
+            supabase.table("distinct_training_result_convergence_epoch_no")
+            .select("*")
+            .execute()
+        )
+    else:
+        response = (
+            supabase.table("distinct_training_result_epoch_no")
+            .select("*")
+            .execute()
+        )
+
     return response.data
 
 def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
-    if experiment_no == CONVERGENCE_EXPERIMENT_NO:
+    if experiment_no == THIRD_EXPERIMENT_NO:
         response = (
             supabase.table("training_result_convergence")
-            .select("accuracy")
+            .select("*")
             .eq("epoch_no", epoch)
             .execute()
         )
