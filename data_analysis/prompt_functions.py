@@ -22,6 +22,7 @@ def prompt_choose_accuracy():
         else:
             valid_input = True
     return "last_epoch" if accuracy_choice == 1 else "best_epoch"
+
 def prompt_user_performance_metric(experiment_choice):
     if experiment_choice != 3:
         performance_metric_choice = "accuracy"

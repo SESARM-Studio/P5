@@ -21,18 +21,15 @@ last_epoch = max(list_epochs_no)
 result_last_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
 result_best_epoch_accuracies = query_training_best_accuracies_experiment(supabase, experiment_choice)
 
-# result_last_epoch_accuracies or result_best_epoch_accuracies contains a list of each row as a dictionary,
-# this makes it into a numpy array of just the accuracies.
-if accuracy_choice == "last_epoch":
-    list_accuracy_data = np.array([row["accuracy"] for row in result_last_epoch_accuracies if "accuracy" in row])
-elif accuracy_choice == "best_epoch":
-    list_accuracy_data = np.array([row["max"] for row in result_best_epoch_accuracies.data if "max" in row])
-
 # Prompt user for the performance metric (e.g validation loss or test accuracy)
 performance_metric_choice = prompt_user_performance_metric(experiment_choice)
 
-# result_last_epoch_accuracies contains a list of each row as a dictionary, this makes it into a numpy array of just the accuracies.
-list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+# result_last_epoch_accuracies or result_best_epoch_accuracies contains a list of each row as a dictionary,
+# this makes it into a numpy array of just the accuracies.
+if accuracy_choice == "last_epoch":
+    list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+elif accuracy_choice == "best_epoch":
+    list_accuracy_data = np.array([row["max"] for row in result_best_epoch_accuracies.data if "max" in row])
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
 
