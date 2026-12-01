@@ -21,10 +21,6 @@ last_epoch = max(list_epochs_no)
 # Prompt user for the performance metric (e.g validation loss or test accuracy)
 performance_metric_choice = prompt_user_performance_metric(experiment_choice)
 
-# result_last_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
-# result_best_epoch_accuracies = query_training_best_accuracies_experiment(supabase, experiment_choice)
-
-
 # Retrieve the data from a specific experiment using our query functions from query_functions.py 
 # where result_epoch_accuracies contains a list of each row as a dictionary,
 # this makes it into a numpy array of just the accuracies.
