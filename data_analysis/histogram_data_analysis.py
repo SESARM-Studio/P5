@@ -48,7 +48,6 @@ elif accuracy_choice == "best_epoch":
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
 
-print(list_accuracy_data)
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)
 mean = np.mean(list_accuracy_data)
