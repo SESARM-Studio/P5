@@ -19,11 +19,11 @@ def compare(x, y):
     return EQUAL
 
 
-def kendalls_tau_b(list1, list2):
-    if len(list1) != len(list2):
+def kendalls_tau_b(list_a, list_b):
+    if len(list_a) != len(list_b):
         raise Exception("List must be equal length")
 
-    elements = len(list1)
+    elements = len(list_a)
     if elements < MIN_ELEMENTS:
         raise Exception("Lists must contain at least 2 elements")
 
@@ -38,8 +38,8 @@ def kendalls_tau_b(list1, list2):
     # for Kendall's tau-b
     for i in range(elements - 1):
         for j in range(i + 1, elements):
-            item1_order = compare(list1[i], list1[j])
-            item2_order = compare(list2[i], list2[j])
+            item1_order = compare(list_a[i], list_a[j])
+            item2_order = compare(list_b[i], list_b[j])
 
             if item1_order == EQUAL and item2_order == EQUAL:
                 continue
