@@ -73,21 +73,21 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
   plt.show()
 
 
-def threedee_plot(rank_function: Callable, epochs: int, data_flag: Choice, persistance_parameter: float = 0.9) -> None:
+def plot_3d(rank_function: Callable, epochs: int, data_flag: Choice, persistance_parameter: float = 0.9) -> None:
   fig = plt.figure()
   ax = fig.add_subplot(projection='3d')
 
   x, y, z = [], [], []
-  for i in range(epochs):
-    for j in range(i + 1, epochs):
+  for epoch_a in range(epochs):
+    for epoch_b in range(epoch_a + 1, epochs):
       if rank_function == kendalls_tau_b_between_specific_epochs:
-        ranking_value = rank_function(i, j, data_flag)
+        ranking_value = rank_function(epoch_a, epoch_b, data_flag)
       else:
-        _, ranking_value = next(iter(rank_function(i, j, data_flag, persistance_parameter)))
+        _, ranking_value = next(iter(rank_function(epoch_a, epoch_b, data_flag, persistance_parameter)))
 
       # Avoid querying twice and instead mirror output
-      x.extend([i, j])
-      y.extend([j, i])
+      x.extend([epoch_a, epoch_b])
+      y.extend([epoch_b, epoch_a])
       z.extend([ranking_value, ranking_value])
 
   ax.scatter(x,y,z)

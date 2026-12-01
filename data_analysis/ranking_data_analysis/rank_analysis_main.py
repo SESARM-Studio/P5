@@ -8,11 +8,11 @@ def choose_analysis():
   while(True):
     print("Choose an analysis")
     print(f"""
-        {Choice.TWODEE_METHOD.value}. Rank seeds over epochs (2D step-ladder graph)\n
+        {Choice.METHOD_2d.value}. Rank seeds over epochs (2D step-ladder graph)\n
         {Choice.COMPARE_EPOCHS.value}. Compare epochs on seed rankings (3D graph or specific epoch rank comparison)\n
       """)
     analysis_choice = Choice(int(input()))
-    if analysis_choice not in [Choice.TWODEE_METHOD, Choice.COMPARE_EPOCHS]:
+    if analysis_choice not in [Choice.METHOD_2d, Choice.COMPARE_EPOCHS]:
       continue
     else:
       break
@@ -77,10 +77,10 @@ def choose_epoch_comparison_approach():
     print("Choose an approach")
     print(f"""
         {Choice.COMPARE_TWO_EPOCHS.value}. Choose two specific epochs to compare on seed rankings\n
-        {Choice.THREEDEE_METHOD.value}. Visualise all epoch-to-epoch rank comparisons in 3D\n
+        {Choice.METHOD._3d.value}. Visualise all epoch-to-epoch rank comparisons in 3D\n
       """)
     epoch_comparison_approach = Choice(int(input()))
-    if epoch_comparison_approach not in [Choice.COMPARE_TWO_EPOCHS, Choice.THREEDEE_METHOD]:
+    if epoch_comparison_approach not in [Choice.COMPARE_TWO_EPOCHS, Choice.METHOD_3d]:
       continue
     else:
       break
@@ -148,7 +148,7 @@ def main():
   # Choose dataset
   dataset_choice = choose_dataset()
 
-  if (analysis_choice == Choice.TWODEE_METHOD): # Rank seeds through all epochs (2D step-ladder graph)
+  if (analysis_choice == Choice.METHOD_2d): # Rank seeds through all epochs (2D step-ladder graph)
     seed_range_choice = choose_seed_range()
 
     if (seed_range_choice == Choice.SPECIFY_SEEDS):
@@ -182,7 +182,7 @@ def main():
       elif (comparison_method_choice == Choice.KENDALL_TAU):
         print(kendalls_tau_b_between_specific_epochs(epoch_selection[0], epoch_selection[1], dataset_choice))
 
-    elif epoch_comparison_approach == Choice.THREEDEE_METHOD:
+    elif epoch_comparison_approach == Choice.METHOD_3d:
       comparison_method_choice = choose_comparison_method()
 
       epochs_amount: int
@@ -197,7 +197,7 @@ def main():
         persistance_parameter = choose_persistance_parameter()
 
         print("Making 3D plot...")
-        threedee_plot(
+        plot_3d(
           rbo_between_specific_epochs,
           epochs=epochs_amount,
           data_flag=dataset_choice,
@@ -205,7 +205,7 @@ def main():
         ) 
       elif (comparison_method_choice == Choice.KENDALL_TAU): # 3D plot using Kendall-Tau
         print("Making 3D plot...")
-        threedee_plot(
+        plot_3d(
           kendalls_tau_b_between_specific_epochs,
           epochs=epochs_amount,
           data_flag=dataset_choice

@@ -63,15 +63,15 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choic
       query_function = query_epoch_accuracies_experiment_3
 
   seed_rank_positions = []
-  for i in range(epochs_amount):
-    query_data_raw = query_function(supabase=supabase, epoch=i).data
+  for epoch_no in range(epochs_amount):
+    query_data_raw = query_function(supabase=supabase, epoch=epoch_no).data
     epoch_ranking = []
     
     # Bring the raw data to the form:
     # [{'seed': S, 'accuracy': A},...]
     query_data = []
-    for k in range(len(query_data_raw)):
-      query_data.append({SEED_COLUMN_NAME: query_data_raw[k][SEED_COLUMN_NAME], accuracy_column_name: query_data_raw[k][training_result_table_name][0][accuracy_column_name]})
+    for row_no in range(len(query_data_raw)):
+      query_data.append({SEED_COLUMN_NAME: query_data_raw[row_no][SEED_COLUMN_NAME], accuracy_column_name: query_data_raw[row_no][training_result_table_name][0][accuracy_column_name]})
 
     # Conduct ranking relative only to selected seeds
     if ((relative_ranking == Choice.RELATIVE_RANKING) and (len(seed_selection) > 0)): 
@@ -80,17 +80,17 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choic
 
 
     # Accuracy will remain unchanged (set to accuracy used in previous ranking) if change in ranking is below the tolerance.
-    if (i > 0):
-      for l in range(seed_amount):
-        accuracy_delta = abs(query_data[l][accuracy_column_name] - seed_rank_positions[i-1][l][accuracy_column_name])
+    if (epoch_no > 0):
+      for seed_index in range(seed_amount):
+        accuracy_delta = abs(query_data[seed_index][accuracy_column_name] - seed_rank_positions[epoch_no-1][seed_index][accuracy_column_name])
             
         if (accuracy_delta < accuracy_tolerance):
-          query_data[l][accuracy_column_name] = seed_rank_positions[i-1][l][accuracy_column_name]
+          query_data[seed_index][accuracy_column_name] = seed_rank_positions[epoch_no-1][seed_index][accuracy_column_name]
 
     # Sorts on accuracy
     query_data.sort(key=lambda row: row[accuracy_column_name], reverse = True) # reverse enforces descending order
     rank = 1
-    for j in range(seed_amount):
+    for seed_index in range(seed_amount):
       # Index of seed in query_data (sorted by accuracy) is equal to its rank (index + 1)
       # If two seeds have the same accuracy, they get the same rank. Dense rank is used, meaning:
       # Seed: accuracy : rank
@@ -98,8 +98,8 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choic
       # S2: 0.7612 : 1
       # S3: 0.7483 : 2 (and not 3 as in none-dense ranks)
 
-      rank = rank - 1 if (j > 0 and (query_data[j][accuracy_column_name] == query_data[j-1][accuracy_column_name])) else rank
-      epoch_ranking.append({SEED_COLUMN_NAME: query_data[j][SEED_COLUMN_NAME], accuracy_column_name: query_data[j][accuracy_column_name], 'rank': rank})
+      rank = rank - 1 if (seed_index > 0 and (query_data[seed_index][accuracy_column_name] == query_data[seed_index-1][accuracy_column_name])) else rank
+      epoch_ranking.append({SEED_COLUMN_NAME: query_data[seed_index][SEED_COLUMN_NAME], accuracy_column_name: query_data[seed_index][accuracy_column_name], 'rank': rank})
       rank += 1
 
     # Sorts on seed in ascending order

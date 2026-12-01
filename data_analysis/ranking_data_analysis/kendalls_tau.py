@@ -33,13 +33,11 @@ def kendalls_tau_b(list_a, list_b):
     ties_first = 0
     ties_second = 0
 
-    # compare each unique pair of elements
-    # and find concordant, discordant, and tied pairs
-    # for Kendall's tau-b
-    for i in range(elements - 1):
-        for j in range(i + 1, elements):
-            item1_order = compare(list_a[i], list_a[j])
-            item2_order = compare(list_b[i], list_b[j])
+    # Compare each unique pair of elements and find concordant, discordant, and tied pairs for Kendall's tau-b
+    for elem_list_a in range(elements - 1):
+        for elem_list_b in range(i + 1, elements):
+            item1_order = compare(list_a[elem_list_a], list_a[elem_list_b])
+            item2_order = compare(list_b[elem_list_a], list_b[elem_list2_b])
 
             if item1_order == EQUAL and item2_order == EQUAL:
                 continue
