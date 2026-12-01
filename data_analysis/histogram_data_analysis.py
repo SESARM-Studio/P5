@@ -32,11 +32,23 @@ if accuracy_choice == "last_epoch":
     result_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
     list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_accuracies if f"{performance_metric_choice}" in row])
 elif accuracy_choice == "best_epoch":
-    result_epoch_accuracies = query_training_best_accuracies_experiment(supabase, experiment_choice)
-    list_accuracy_data = np.array([row["max"] for row in result_epoch_accuracies.data if "max" in row])
+    if experiment_choice == THIRD_EXPERIMENT_NO:
+        if "loss" in performance_metric_choice:
+            exit("Best accuracy with loss only implemented for EXP1-2 currently")
+        best_epoch_definition = prompt_define_best_epoch()
+
+        if best_epoch_definition == "min loss":
+            result_epoch_accuracies = query_training_min_loss_epoch_accurcies(supabase)
+            list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_accuracies.data if f"{performance_metric_choice}" in row])
+        elif best_epoch_definition == "convergance":
+            # impl
+            ...
+    else:
+        list_accuracy_data = np.array([row["max"] for row in result_epoch_accuracies.data if "max" in row])
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
 
+print(list_accuracy_data)
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)
 mean = np.mean(list_accuracy_data)

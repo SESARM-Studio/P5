@@ -46,3 +46,16 @@ def prompt_user_performance_metric(experiment_choice):
         else:
             print("---------------------------Invalid input---------------------------")
     return performance_metric_choice
+
+def prompt_define_best_epoch():
+    valid_input = False
+    print("Write the name of how the best epoch is defined")
+    while valid_input == False:
+        print("min loss")
+        print("convergance")
+        best_epoch_choice = str(input("Choice: "))
+        if best_epoch_choice == "min loss" or best_epoch_choice == "convergance":
+            valid_input = True
+        else:
+            print("---------------------------Invalid input---------------------------")
+    return best_epoch_choice

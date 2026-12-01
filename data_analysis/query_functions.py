@@ -87,6 +87,14 @@ def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
 
         return data
 
+def query_training_min_loss_epoch_accurcies(supabase):
+    response = (
+        supabase.table("exp3_converged")
+        .select("*")
+        .execute()
+    )
+
+    return response
 
 def query_training_best_accuracies_experiment(supabase, experiment_no):
     if experiment_no == THIRD_EXPERIMENT_NO:
@@ -98,7 +106,9 @@ def query_training_best_accuracies_experiment(supabase, experiment_no):
             .eq("experiment_no", experiment_no)
             .execute()
         )
+
         return response
+
 def query_training_converged_epochs(supabase, tolerance, required_consecutive_passes):
     """
     The function calculates the convergence epoch of each seed in table training_result_convergence,
