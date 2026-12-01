@@ -4,12 +4,17 @@ from query_functions import *
 from prompt_functions import *
 from scipy.stats import skewnorm
 from scipy.stats import skew
+from typing import Callable
 
 def bernoulli_trial(success_probability, confidence):
     min_sample_size = np.ceil(np.log(1-confidence) / np.log(1-success_probability))
     return min_sample_size
 
 supabase = create_supabase_connection()
+
+loss_flag: bool # True if loss is chosen af metric, False otherwise
+desired_bound: str
+desired_bound_range: str
 
 # Prompt user for input
 experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
@@ -27,11 +32,21 @@ performance_metric_choice = prompt_user_performance_metric(experiment_choice)
 
 # result_last_epoch_accuracies contains a list of each row as a dictionary, this makes it into a numpy array of just the accuracies.
 list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+
+sorting_method: Callable
+
 if performance_metric_choice.endswith("accuracy"):
+    loss_flag = False
+    desired_bound = "lower"
+    desired_bound_range = "top"
+    sorting_method = heapq.nlargest
+    
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
-
-
-
+else:
+    loss_flag = True
+    desired_bound = "upper"
+    desired_bound_range = "bottom"
+    sorting_method = heapq.nsmallest
 
 # Calculate basic data analysis values
 min_accuracy = min(list_accuracy_data)
@@ -60,29 +75,42 @@ print("Estimated std:", round(estimated_std,2))
 print("Estimated skew:", round(estimated_skew,2))
 
 print("\n --- Data analysis based on both empirical and estimated ---")
-top_x_percent = float(input("What top x percent should the seeds lie in: "))
-top_x_decimal = top_x_percent/100
-complement_top_x_percent = 100-top_x_percent
-complement_top_x_decimal = 1.0-top_x_decimal
+x_percent = float(input(f"What {desired_bound_range} x percent should the seeds lie in: "))
+x_decimal = x_percent/100
+complement_x_percent = 100-x_percent
+complement_x_decimal = 1.0-x_decimal
+
+utilised_percent: float
+utilised_decimal: float
+if (loss_flag == True):
+    utilised_percent = x_percent
+    utilised_decimal = x_decimal
+elif (loss_flag == False):
+    utilised_percent = complement_x_percent
+    utilised_decimal = complement_x_decimal
 
 # Calculate the value of the lower bound using 4 different methods.
-numpy_empirical_lowbound = np.percentile(list_accuracy_data, complement_top_x_percent) # Takes into account the distribution of data.
-interpolated_lowbound = (max_accuracy-min_accuracy) * (complement_top_x_decimal) + min_accuracy # Assumes the data is uniformly distributed.
+numpy_empirical_bound = np.percentile(list_accuracy_data, utilised_percent) # Takes into account the distribution of data.
+interpolated_bound = (max_accuracy-min_accuracy) * (utilised_decimal) + min_accuracy # Assumes the data is uniformly distributed.
+
 # Estimates the lower bound using the Percent Point Function (ppf) which calculates the value of the percentile. It works left to right, that is why its the complement.
-estimated_lowbound = skewnorm.ppf(complement_top_x_decimal, shape, loc, scale) 
+estimated_bound = skewnorm.ppf(utilised_decimal, shape, loc, scale) 
 
-num_top_seeds = int(len(list_accuracy_data) * top_x_decimal)
-top_seed_accuracies = heapq.nlargest(num_top_seeds, list_accuracy_data) # Make a list containing the accuracies of the top x seeds.
-empirical_lowbound = sorted(top_seed_accuracies)[0] # Sort the list of accuracies in ascending order and take the lowest value.
+num_seeds = int(len(list_accuracy_data) * x_decimal)
+top_seed_accuracies = sorting_method(num_seeds, list_accuracy_data) # Make a list containing the accuracies of the top x seeds.
+empirical_bound = sorted(top_seed_accuracies)[-1] # Sort the list of accuracies in ascending order and take the highest value.
 
-print(f"Empirical lower bound of top {top_x_percent}% calculated on range from {min_accuracy} to {max_accuracy}: {round(interpolated_lowbound,2)} ")
-print(f"Empirical lower bound of top {top_x_percent}% based on numpy's percentile function: {round(numpy_empirical_lowbound,2)}")
-print(f"Empirical lower bound of top {top_x_percent}% by taking lowest value of top {num_top_seeds} results: {round(empirical_lowbound,2)}")
-print(f"Estimated lower bound of top {top_x_percent}%: {round(estimated_lowbound,2)}")
+print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% calculated on range from {min_accuracy} to {max_accuracy}: {round(interpolated_bound,2)} ")
+print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% based on numpy's percentile function: {round(numpy_empirical_bound,2)}")
+print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% by taking {"highest" if loss_flag==True else "lowest"} value of {"bottom" if loss_flag==True else "top"} {num_seeds} results: {round(empirical_bound,2)}")
+print(f"Estimated {desired_bound} bound of {desired_bound_range} {x_percent}%: {round(estimated_bound,2)}")
 
 confidence_level_percent = float(input("Calculating min sample size needed. What should the confidence level be as x%: "))
 confidence_level_decimal = confidence_level_percent/100
 
-min_sample_size = bernoulli_trial(top_x_decimal, confidence_level_decimal)
+min_sample_size = bernoulli_trial(x_decimal, confidence_level_decimal)
 
-print(f"You need to do atleast {min_sample_size} trials to, with a {confidence_level_percent}% confidence, get a seed within the top {top_x_percent}% of seeds")
+print(f"You need to do atleast {min_sample_size} trials to, with a {confidence_level_percent}% confidence, get a seed within the {desired_bound_range} {x_percent}% of seeds")
+
+
+
