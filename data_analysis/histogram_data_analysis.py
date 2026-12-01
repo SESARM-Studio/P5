@@ -10,7 +10,7 @@ supabase = create_supabase_connection()
 
 # Prompt user for input
 experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
-accuracy_choice = prompt_chose_accuracy()
+accuracy_choice = prompt_choose_accuracy()
 
 # Query the database to get a list of dictionaries with epochs number
 result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)
@@ -29,8 +29,7 @@ elif accuracy_choice == "best_epoch":
     list_accuracy_data = np.array([row["max"] for row in result_best_epoch_accuracies.data if "max" in row])
 
 # Prompt user for the performance metric (e.g validation loss or test accuracy)
-performance_metric_choice = 
-_performance_metric(experiment_choice)
+performance_metric_choice = prompt_user_performance_metric(experiment_choice)
 
 # result_last_epoch_accuracies contains a list of each row as a dictionary, this makes it into a numpy array of just the accuracies.
 list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])

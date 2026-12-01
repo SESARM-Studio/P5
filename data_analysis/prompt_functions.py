@@ -11,7 +11,7 @@ def prompt_user(first_experiment_no, last_experiment_no):
             valid_input = True
     return experiment_choice
 
-def prompt_chose_accuracy():
+def prompt_choose_accuracy():
     valid_input = False
     print("From which epoch should the accuracy by chosen from?")
     while valid_input == False:
