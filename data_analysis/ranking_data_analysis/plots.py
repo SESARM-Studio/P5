@@ -47,7 +47,6 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
     print(f"Avg. rank for seed {str(seed_rank_positions[epoch][seed]['seed'])}: " + str(sum(rank_y_values) / len(rank_y_values)))
     
 
-    # plt.step(epoch_x_values, rank_y_values, where="mid", linewidth=2, label="seed " + str(seed_rank_positions[epoch][seed]['seed'])) # Stair graph
     plt.plot(epoch_x_values, rank_y_values, linewidth=2, label="seed " + str(seed_rank_positions[epoch][seed]['seed'])) # Default point plot graph
 
   # Finding max. and min. rank of the provided data

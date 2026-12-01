@@ -9,7 +9,7 @@ from data_analysis.ranking_data_analysis.choice_enum import Choice
 
 supabase = create_supabase_connection()
 
-EPOCHS_AMOUNT_STNDRD = 60
+EPOCHS_AMOUNT_STANDARD = 60
 EPOCHS_AMOUNT_EXPERIMENT_3 = 150
 SEEDS_AMOUNT_EXPERIMENT_1 = 200
 SEEDS_AMOUNT_EXPERIMENT_2_NEW = 300
@@ -35,21 +35,21 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choic
 
   match data_flag:
     case Choice.EXPERIMENT_1:
-      epochs_amount = EPOCHS_AMOUNT_STNDRD
+      epochs_amount = EPOCHS_AMOUNT_STANDARD
       seed_amount = SEEDS_AMOUNT_EXPERIMENT_1
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
       query_function = query_epoch_accuracies_experiment_1
     
     case Choice.EXPERIMENT_2_300_SEEDS:
-      epochs_amount = EPOCHS_AMOUNT_STNDRD
+      epochs_amount = EPOCHS_AMOUNT_STANDARD
       seed_amount = SEEDS_AMOUNT_EXPERIMENT_2_NEW
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"
       query_function = query_epoch_accuracies_experiment_2_300_seeds
 
     case Choice.EXPERIMENT_2_500_SEEDS:
-      epochs_amount = EPOCHS_AMOUNT_STNDRD
+      epochs_amount = EPOCHS_AMOUNT_STANDARD
       seed_amount = SEEDS_AMOUNT_EXPERIMENT_2_TOTAL
       training_result_table_name = "training_result"
       accuracy_column_name = "accuracy"

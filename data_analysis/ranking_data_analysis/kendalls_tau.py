@@ -61,13 +61,12 @@ def kendalls_tau_b(list_a, list_b):
 
 def kendalls_tau_b_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice):
     """
-    Returns the rank-biased overlap for all seeds between two specified epochs, epoch_number_a and epoch_number_a.\n
-    p is the persistance parameter used for Rank-Biased Overlap.\n
+    Returns kendalls tau for all seeds between two specified epochs, epoch_number_a and epoch_number_a.\n
     --------------
-    data_flag = 0 // experiment 1 data\n
-    data_flag = 1 // experiment 2 (300 new seeds) data\n
-    data_flag = 2 // experiment 2 (all 500 seeds) data\n
-    data_flag = 3 // experiment 3 data\n
+    data_flag = EXPERIMENT_1 // experiment 1 data\n
+    data_flag = EXPERIMENT_2_300_SEEDS // experiment 2 (300 new seeds) data\n
+    data_flag = EXPERIMENT_2_500_SEEDS // experiment 2 (all 500 seeds) data\n
+    data_flag = EXPERIMENT_3 // experiment 3 data\n
         """
     training_result_table_name: str
     accuracy_column_name: str
