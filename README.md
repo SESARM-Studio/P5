@@ -58,3 +58,10 @@ and specify an output location, and ````--seed-file <path_to_file.txt>```` to sp
 
 ***Afterwards: Click Ctrl + A + D***
 Should return something like: [detached from 2341069.exp0]
+
+
+## How to run ranking data analysis
+### Run the following from root folder (P5):
+```
+python -m data_analysis.ranking_data_analysis.rank_analysis_main
+```
