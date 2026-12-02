@@ -30,9 +30,6 @@ list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in re
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
 
-
-
-
 # Calculate basic data analysis values
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)

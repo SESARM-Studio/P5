@@ -5,10 +5,11 @@ def prompt_user(first_experiment_no, last_experiment_no):
         for i in range(first_experiment_no, last_experiment_no+1):
             print(f"EX{str(i)} ({str(i)})")
         experiment_choice = int(input("Choice: "))
-        if experiment_choice < first_experiment_no or experiment_choice > last_experiment_no:
+        if experiment_choice < first_experiment_no or experiment_choice > last_experiment_no +1:
             print("Invalid input.")
         else:
             valid_input = True
+
     return experiment_choice
 
 def prompt_choose_accuracy():
@@ -27,7 +28,7 @@ def prompt_user_performance_metric(experiment_choice):
     if experiment_choice != 3:
         performance_metric_choice = "accuracy"
         return performance_metric_choice
-    
+
     valid_input = False
     print("Write the name of the performance metric you want to make a data analysis of")
     while valid_input == False:

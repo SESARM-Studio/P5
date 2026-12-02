@@ -70,6 +70,25 @@ def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
             .execute()
         )
         return response.data
+    elif experiment_no == 4:
+        print(f"Input seed")
+        seed_start = int(input("Seed: "))
+        response = (
+            supabase.table("training_run")
+            .select("training_result(accuracy)")
+            .gte("seed", seed_start)
+            .lte("seed", seed_start+28)
+            .eq("training_result.epoch_no", epoch)
+            .execute()
+        )
+
+        # When using a join on the supabase table it returns the data as a list of the seeds with a dictionary called 'training_result' which contains the data we want.
+        # Our data analysis code expects the results to be in 1 list of dictionaries therefore this for loop is vital.
+        data = []
+        for i in range(len(response.data)):
+            data.extend(response.data[i]['training_result'])
+
+        return data
     else:
         response = (
             supabase.table("training_run")
