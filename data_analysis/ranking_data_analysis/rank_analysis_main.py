@@ -34,6 +34,21 @@ def choose_dataset():
       break
   return dataset_choice
 
+def choose_epoch_data():
+  while(True):
+    print("Choose from which epoch data is retrieved")
+    print(f"""
+        {Choice.LAST_EPOCH_DATA.value}. Last epoch\n
+        {Choice.MIN_LOSS_EPOCH_DATA.value}. Epoch with minimum validation loss\n
+        {Choice.CONVERGENCE_EPOCH_DATA.value}. Estimated epoch of convergence\n
+      """)
+    epoch_data_choice = Choice(int(input()))
+    if epoch_data_choice not in [Choice.LAST_EPOCH_DATA, Choice.MIN_LOSS_EPOCH_DATA, Choice.CONVERGENCE_EPOCH_DATA]:
+      continue
+    else:
+      break
+  return epoch_data_choice
+
 def choose_seed_range():
   while(True):
     print("Choose seed range")
