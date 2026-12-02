@@ -8,12 +8,11 @@ HISTOGRAM_BINS = 20
 
 supabase = create_supabase_connection()
 
-# number of seeds
-seeds_amount: int
-
 # Prompt user for input
 experiment_choice = prompt_user(ExperimentChoice.FIRST_EXPERIMENT_NO.value, ExperimentChoice.THIRD_EXPERIMENT_NO.value)
 
+# number of seeds
+seeds_amount: int
 match experiment_choice:
     case ExperimentChoice.FIRST_EXPERIMENT_NO.value | ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         seeds_amount = 200
