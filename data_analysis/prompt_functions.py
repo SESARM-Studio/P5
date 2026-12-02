@@ -15,7 +15,7 @@ def prompt_choose_accuracy():
     valid_input = False
     print("From which epoch should the accuracy by chosen from?")
     while valid_input == False:
-        print(f"The last epoch (1) \nThe best epoch (2)")
+        print(f"The last epoch (1) \nThe best epoch [exp1 & exp2: epoch with max acc.] (2)")
         accuracy_choice = int(input("Choice: "))
         if accuracy_choice not in [1,2]:
             print("Invalid input.")
@@ -59,3 +59,35 @@ def prompt_define_best_epoch():
         else:
             print("---------------------------Invalid input---------------------------")
     return best_epoch_choice
+
+def prompt_define_convergance():
+    valid_input = False
+    tolerance: float
+    passes: int
+
+    print("Choose convergance parameters!")
+    print("What is the convergance loss tolerance [0,inf[ (float)?")
+    while valid_input == False:
+        tolerance = float(input("Choice: "))
+        if (tolerance >= 0):
+            valid_input = True
+        else:
+            print("---------------------------Invalid input---------------------------")
+
+    valid_input = False
+    
+    print("How many consecutive passes necessary[1,inf[ (int)?")
+    while valid_input == False:
+        passes = str(input("Choice: "))
+        if passes.isdigit(): # Fails if containing ',' or '.' (writing float values) or letters
+            if (int(passes) >= 1):
+                passes = int(passes)
+                valid_input = True
+            else:
+                print("---------------------------Invalid input---------------------------")
+        else:
+            print("---------------------------Invalid input---------------------------")
+    
+    return tolerance, passes
+
+
