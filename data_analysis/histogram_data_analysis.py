@@ -10,16 +10,16 @@ supabase = create_supabase_connection()
 
 # Prompt user for input
 experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
+
+# Prompt user for the performance metric (e.g validation loss or test accuracy)
+performance_metric_choice = prompt_user_performance_metric(experiment_choice)
+
 accuracy_choice = prompt_choose_accuracy()
 
 # Query the database to get a list of dictionaries with epochs number
 result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)
 list_epochs_no = [row["epoch_no"] for row in result_epochs_no_query if "epoch_no" in row]
 last_epoch = max(list_epochs_no)
-
-
-# Prompt user for the performance metric (e.g validation loss or test accuracy)
-performance_metric_choice = prompt_user_performance_metric(experiment_choice)
 
 # Retrieve the data from a specific experiment using our query functions from query_functions.py 
 # where result_epoch_accuracies contains a list of each row as a dictionary,
@@ -29,17 +29,33 @@ if accuracy_choice == "last_epoch":
     list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_accuracies if f"{performance_metric_choice}" in row])
 elif accuracy_choice == "best_epoch":
     if experiment_choice == THIRD_EXPERIMENT_NO:
-        if "loss" in performance_metric_choice:
-            exit("Best accuracy with loss only implemented for EXP1-2 currently")
         best_epoch_definition = prompt_define_best_epoch()
 
         if best_epoch_definition == "min loss":
             result_epoch_accuracies = query_training_min_loss_epoch_accurcies(supabase)
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_accuracies.data if f"{performance_metric_choice}" in row])
         elif best_epoch_definition == "convergance":
-            # impl
-            ...
+            tolerance, passes = prompt_define_convergance()
+            seed_converged_epochs = query_training_converged_epochs(supabase, tolerance, passes)
+            result_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, 50, experiment_choice, 3)
+            print(result_epoch_accuracies)
+
+            non_converged_seeds = [] # Contains the seeds that did not converge
+            for seed in seed_converged_epochs:
+                if (seed_converged_epochs[seed] == None):
+                    non_converged_seeds.append(seed)
+
+            if (len(non_converged_seeds) > 0):
+                print(f"{performance_metric_choice} for the followings seeds will not be included as they did not converge given the provided converge parameters")
+                print(non_converged_seeds)
+
+                # SHOULD WE REMOVE ACCURACY SEEDS ARE THAT DIDN'T CONVERGE()
+
+
+            print(seed_converged_epochs)
+            list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_accuracies if f"{performance_metric_choice}" in row])
     else:
+        result_epoch_accuracies = query_training_best_accuracies_experiment(supabase, experiment_choice)
         list_accuracy_data = np.array([row["max"] for row in result_epoch_accuracies.data if "max" in row])
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
