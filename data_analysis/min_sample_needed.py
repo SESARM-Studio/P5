@@ -17,7 +17,7 @@ desired_bound: str
 desired_bound_range: str
 
 # Prompt user for input
-experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
+experiment_choice = prompt_user(ExperimentChoice.FIRST_EXPERIMENT_NO.value, ExperimentChoice.THIRD_EXPERIMENT_NO.value)
 
 # Query the database to get a list of dictionaries with epochs number
 result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)

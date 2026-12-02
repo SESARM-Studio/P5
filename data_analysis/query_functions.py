@@ -1,12 +1,18 @@
+from enum import Enum
+
 from dotenv import load_dotenv
 import os
 from supabase import create_client, Client, ClientOptions
 
 FIRST_ROW = 0
 
-FIRST_EXPERIMENT_NO = 1
-SECOND_EXPERIMENT_NO = 2
-THIRD_EXPERIMENT_NO = 3
+class ExperimentChoice(Enum):
+    FIRST_EXPERIMENT_NO = 1
+    SECOND_EXPERIMENT_NO = 2
+    THIRD_EXPERIMENT_NO = 3
+
+
+
 
 def create_supabase_connection():
     # Load environment variables from .env
@@ -22,7 +28,7 @@ def create_supabase_connection():
 # Query structure: Contains a list variable called "data", that is a list of dictionaries.
 # The index of the list represents the row number, the key (dictionary) is the name of the column, and the value (dictionary) is the data point of the column and row
 def query_training_result_experiment(supabase, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         response = (
             supabase.table("training_result_convergence")
             .select("*")
@@ -46,7 +52,7 @@ def query_training_result_experiment(supabase, experiment_no):
         return data
 
 def query_distinct_training_epoch_no(supabase, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         response = (
             supabase.table("distinct_training_result_convergence_epoch_no")
             .select("*")
@@ -61,9 +67,9 @@ def query_distinct_training_epoch_no(supabase, experiment_no):
 
     return response.data
 
-def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no, seed: int = None):
-    if experiment_no == THIRD_EXPERIMENT_NO:
-        if (seed == None):
+def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no, need_seed: bool = False):
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
+        if (need_seed == False):
             response = (
                     supabase.table("training_result_convergence")
                     .select("*")
@@ -71,7 +77,7 @@ def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no, s
                     .execute()
                     )
             return response.data
-        else:
+        elif (need_seed == True):
             response = (
                     supabase.table("training_result_convergence")
                     .select("training_run(seed), epoch_no, test_accuracy, validation_accuracy, training_accuracy, validation_loss, training_loss, test_loss")
@@ -108,7 +114,7 @@ def query_training_min_loss_epoch_accurcies(supabase):
     return response
 
 def query_training_best_accuracies_experiment(supabase, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         exit("Best accuracy only implemented for EXP1-2 currently")
     else:
         response = (

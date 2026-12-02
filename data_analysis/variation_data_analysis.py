@@ -12,7 +12,7 @@ def sort_dict_by_epoch_no(arg):
 supabase = create_supabase_connection()
 
 # Prompt user for input
-experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
+experiment_choice = prompt_user(ExperimentChoice.FIRST_EXPERIMENT_NO.value, ExperimentChoice.THIRD_EXPERIMENT_NO.value)
 
 # Retrieve the data from a specific experiment using our query functions from query_functions.py
 data_training_result = query_training_result_experiment(supabase, experiment_choice)
