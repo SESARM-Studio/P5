@@ -61,15 +61,26 @@ def query_distinct_training_epoch_no(supabase, experiment_no):
 
     return response.data
 
-def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
+def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no, seed: int = None):
     if experiment_no == THIRD_EXPERIMENT_NO:
-        response = (
-            supabase.table("training_result_convergence")
-            .select("*")
-            .eq("epoch_no", epoch)
-            .execute()
-        )
-        return response.data
+        if (seed == None):
+            response = (
+                    supabase.table("training_result_convergence")
+                    .select("*")
+                    .eq("epoch_no", epoch)
+                    .execute()
+                    )
+            return response.data
+        else:
+            response = (
+                    supabase.table("training_result_convergence")
+                    .select("training_run(seed), epoch_no, test_accuracy, validation_accuracy, training_accuracy, validation_loss, training_loss, test_loss")
+                    .eq("epoch_no", epoch)
+                    .order("training_run(seed)", desc=False)
+                    .execute()
+                    )
+            return response.data
+
     else:
         response = (
             supabase.table("training_run")
