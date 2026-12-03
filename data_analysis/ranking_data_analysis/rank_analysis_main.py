@@ -174,7 +174,7 @@ def main():
   dataset_choice = choose_dataset()
 
   # If experiment 3 is chosen, choose which epoch data is retrieved from
-  accuracy_metric_choice: Choice
+  accuracy_metric_choice = None
   if (dataset_choice == Choice.EXPERIMENT_3):
     accuracy_metric_choice = choose_accuracy_metric()
 
