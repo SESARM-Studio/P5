@@ -52,21 +52,21 @@ def prompt_define_best_epoch():
     print("Write the name of how the best epoch is defined")
     while valid_input == False:
         print("min loss")
-        print("convergance")
+        print("convergence")
         best_epoch_choice = str(input("Choice: "))
-        if best_epoch_choice == "min loss" or best_epoch_choice == "convergance":
+        if best_epoch_choice == "min loss" or best_epoch_choice == "convergence":
             valid_input = True
         else:
             print("---------------------------Invalid input---------------------------")
     return best_epoch_choice
 
-def prompt_define_convergance():
+def prompt_define_convergence():
     valid_input = False
     tolerance: float
     passes: int
 
-    print("Choose convergance parameters!")
-    print("What is the convergance loss tolerance [0,inf[ (float)?")
+    print("Choose convergence parameters!")
+    print("What is the convergence loss tolerance [0,inf[ (float)?")
     while valid_input == False:
         tolerance = float(input("Choice: "))
         if (tolerance >= 0):

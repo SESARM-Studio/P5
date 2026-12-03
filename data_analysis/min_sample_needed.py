@@ -50,8 +50,8 @@ elif accuracy_choice == "best_epoch":
         if best_epoch_definition == "min loss":
             result_epoch_data = query_training_min_loss_epoch_accurcies(supabase)
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data.data if f"{performance_metric_choice}" in row])
-        elif best_epoch_definition == "convergance":
-            tolerance, passes = prompt_define_convergance()
+        elif best_epoch_definition == "convergence":
+            tolerance, passes = prompt_define_convergence()
             seed_converged_epochs = query_training_converged_epochs(supabase, tolerance, passes)
 
             # Contains a dictionary {seed: S, performance_metric_choice: X} for each seed that converged
