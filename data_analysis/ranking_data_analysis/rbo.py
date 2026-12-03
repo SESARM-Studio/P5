@@ -18,7 +18,7 @@ SEEDS_AMOUNT_EXPERIMENT_3 = 200
 SEED_COLUMN_NAME = "seed"
 
 
-def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choice, seed_selection: List[int], accuracy_tolerance: float):
+def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choice, seed_selection: List[int], accuracy_tolerance: float, accuracy_metric_choice: str = None):
   """
   Returns a 2D array that contains the rank position of each seed for each epoch.\n
   --------------
@@ -59,12 +59,15 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choic
       epochs_amount = EPOCHS_AMOUNT_EXPERIMENT_3
       seed_amount = SEEDS_AMOUNT_EXPERIMENT_3
       training_result_table_name = "training_result_convergence"
-      accuracy_column_name = "validation_accuracy"
+      accuracy_column_name = accuracy_metric_choice
       query_function = query_epoch_accuracies_experiment_3
 
   seed_rank_positions = []
   for epoch_no in range(epochs_amount):
-    query_data_raw = query_function(supabase=supabase, epoch=epoch_no).data
+    if (data_flag == Choice.EXPERIMENT_3):
+      query_data_raw = query_function(supabase=supabase, epoch=epoch_no, accuracy_metric_choice=accuracy_metric_choice).data
+    else:
+      query_data_raw = query_function(supabase=supabase, epoch=epoch_no).data
     epoch_ranking = []
     
     # Bring the raw data to the form:
@@ -114,7 +117,7 @@ def seed_rank_positions_across_epochs(data_flag: Choice, relative_ranking: Choic
   return seed_rank_positions
         
 
-def rbo_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice, p: float):
+def rbo_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice, p: float, accuracy_metric_choice: str = None):
   """
   Returns the rank-biased overlap for all seeds between two specified epochs, epoch_number_a and epoch_number_a.\n
   p is the persistance parameter used for Rank-Biased Overlap.\n
@@ -153,9 +156,9 @@ def rbo_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_f
 
     case Choice.EXPERIMENT_3:
       training_result_table_name = "training_result_convergence"
-      accuracy_column_name = "validation_accuracy"
-      result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_number_a)
-      result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_number_b)
+      accuracy_column_name = accuracy_metric_choice
+      result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_number_a, accuracy_metric_choice)
+      result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_number_b, accuracy_metric_choice)
 
 
   for entry in result_epoch_data_a.data:

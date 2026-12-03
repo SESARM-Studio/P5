@@ -34,20 +34,30 @@ def choose_dataset():
       break
   return dataset_choice
 
-def choose_epoch_data():
+def choose_accuracy_metric() -> str:
   while(True):
-    print("Choose from which epoch data is retrieved")
+    print("Choose from which accuracy metric is utilised")
     print(f"""
-        {Choice.LAST_EPOCH_DATA.value}. Last epoch\n
-        {Choice.MIN_LOSS_EPOCH_DATA.value}. Epoch with minimum validation loss\n
-        {Choice.CONVERGENCE_EPOCH_DATA.value}. Estimated epoch of convergence\n
+        {Choice.TEST_ACCURACY.value}. Test accuracy\n
+        {Choice.VALIDATION_ACCURACY.value}. Validation accuracy\n
+        {Choice.TRAINING_ACCURACY.value}. Training accuracy\n 
       """)
-    epoch_data_choice = Choice(int(input()))
-    if epoch_data_choice not in [Choice.LAST_EPOCH_DATA, Choice.MIN_LOSS_EPOCH_DATA, Choice.CONVERGENCE_EPOCH_DATA]:
+    accuracy_metric_choice = Choice(int(input()))
+    if accuracy_metric_choice not in [Choice.TEST_ACCURACY, Choice.VALIDATION_ACCURACY, Choice.TRAINING_ACCURACY]:
       continue
     else:
       break
-  return epoch_data_choice
+
+  accuracy_metric_choice_str: str
+  match accuracy_metric_choice:
+    case Choice.TEST_ACCURACY:
+      accuracy_metric_choice_str = "test_accuracy"
+    case Choice.VALIDATION_ACCURACY:
+      accuracy_metric_choice_str = "validation_accuracy"
+    case Choice.TRAINING_ACCURACY:
+      accuracy_metric_choice_str = "training_accuracy"
+  
+  return accuracy_metric_choice_str
 
 def choose_seed_range():
   while(True):
@@ -163,6 +173,11 @@ def main():
   # Choose dataset
   dataset_choice = choose_dataset()
 
+  # If experiment 3 is chosen, choose which epoch data is retrieved from
+  accuracy_metric_choice: Choice
+  if (dataset_choice == Choice.EXPERIMENT_3):
+    accuracy_metric_choice = choose_accuracy_metric()
+
   if (analysis_choice == Choice.METHOD_2D): # Rank seeds through all epochs (2D step-ladder graph)
     seed_range_choice = choose_seed_range()
 
@@ -177,8 +192,8 @@ def main():
 
     accuracy_tolerance = specify_accuracy_tolerance()
 
-    seed_rank_positions = seed_rank_positions_across_epochs(dataset_choice, ranking_approach_choice, seed_selection, accuracy_tolerance)
-    plot_seed_rank_positions_across_epochs(seed_rank_positions, dataset_choice)
+    seed_rank_positions = seed_rank_positions_across_epochs(dataset_choice, ranking_approach_choice, seed_selection, accuracy_tolerance, accuracy_metric_choice)
+    plot_seed_rank_positions_across_epochs(seed_rank_positions, dataset_choice, accuracy_metric_choice)
 
   elif (analysis_choice == Choice.COMPARE_EPOCHS): # Compare epochs rankings (3D graph or epoch specific rank comparison)
     epoch_comparison_approach = choose_epoch_comparison_approach()
@@ -191,11 +206,11 @@ def main():
       if (comparison_method_choice == Choice.RBO):
         persistance_parameter = choose_persistance_parameter()
 
-        _, rbo_score = next(iter(rbo_between_specific_epochs(epoch_selection[0], epoch_selection[1], dataset_choice, persistance_parameter)))
+        _, rbo_score = next(iter(rbo_between_specific_epochs(epoch_selection[0], epoch_selection[1], dataset_choice, persistance_parameter, accuracy_metric_choice)))
         print(f"Rank-Biased Overlap score: {rbo_score}")
       
       elif (comparison_method_choice == Choice.KENDALL_TAU):
-        print(kendalls_tau_b_between_specific_epochs(epoch_selection[0], epoch_selection[1], dataset_choice))
+        print(kendalls_tau_b_between_specific_epochs(epoch_selection[0], epoch_selection[1], dataset_choice, accuracy_metric_choice))
 
     elif epoch_comparison_approach == Choice.METHOD_3D:
       comparison_method_choice = choose_comparison_method()
@@ -216,14 +231,16 @@ def main():
           rbo_between_specific_epochs,
           epochs=epochs_amount,
           data_flag=dataset_choice,
-          persistance_parameter=persistance_parameter
+          persistance_parameter=persistance_parameter,
+          accuracy_metric_choice = accuracy_metric_choice
         ) 
       elif (comparison_method_choice == Choice.KENDALL_TAU): # 3D plot using Kendall-Tau
         print("Making 3D plot...")
         plot_3d(
           kendalls_tau_b_between_specific_epochs,
           epochs=epochs_amount,
-          data_flag=dataset_choice
+          data_flag=dataset_choice,
+          accuracy_metric_choice=accuracy_metric_choice
         )
 
 if __name__ == "__main__":
