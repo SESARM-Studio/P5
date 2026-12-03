@@ -11,7 +11,7 @@ EPOCHS_AMOUNT_STNDRD = 60
 EPOCHS_AMOUNTS_EXPERIMENT_3 = 150
 Y_AXIS_RANK_TICKS_INCREMENT = 5
 
-def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]], data_flag: Choice):
+def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]], data_flag: Choice, accuracy_metric_choice: str = None):
   """
   Returns a 2D array that contains the rank position of each seed for each epoch.\n
   """
@@ -65,14 +65,20 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
   print("max: " +str(max_rank))
   print("min: " +str(min_rank))
 
+  # Create y-axis label: Fx. validation_accuracy -> Validation accuracy
+  y_axis_label = ""
+  if (data_flag == Choice.EXPERIMENT_3):
+    substrings = accuracy_metric_choice.split("_")
+    y_axis_label = (substrings[0]+" "+substrings[1]).capitalize()
+
   plt.legend()
   plt.xlabel("Epoch")
-  plt.ylabel("Accuracy-based rank")
+  plt.ylabel(y_axis_label + "-based rank")
   plt.yticks(list(range(min_rank, max_rank, Y_AXIS_RANK_TICKS_INCREMENT))) # y-value increments listed on y-axis
   plt.show()
 
 
-def plot_3d(rank_function: Callable, epochs: int, data_flag: Choice, persistance_parameter: float = 0.9) -> None:
+def plot_3d(rank_function: Callable, epochs: int, data_flag: Choice, persistance_parameter: float = 0.9, accuracy_metric_choice: str = None) -> None:
   fig = plt.figure()
   ax = fig.add_subplot(projection='3d')
 
@@ -80,9 +86,9 @@ def plot_3d(rank_function: Callable, epochs: int, data_flag: Choice, persistance
   for epoch_a in range(epochs):
     for epoch_b in range(epoch_a + 1, epochs):
       if rank_function == kendalls_tau_b_between_specific_epochs:
-        ranking_value = rank_function(epoch_a, epoch_b, data_flag)
+        ranking_value = rank_function(epoch_a, epoch_b, data_flag, accuracy_metric_choice)
       else:
-        _, ranking_value = next(iter(rank_function(epoch_a, epoch_b, data_flag, persistance_parameter)))
+        _, ranking_value = next(iter(rank_function(epoch_a, epoch_b, data_flag, persistance_parameter, accuracy_metric_choice)))
 
       # Avoid querying twice and instead mirror output
       x.extend([epoch_a, epoch_b])

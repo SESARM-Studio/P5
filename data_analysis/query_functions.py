@@ -93,14 +93,14 @@ def query_epoch_accuracies_experiment_2_500_seeds(supabase, epoch):
     )
 
 @lru_cache(maxsize=None)
-def query_epoch_accuracies_experiment_3(supabase, epoch):
+def query_epoch_accuracies_experiment_3(supabase, epoch: int, accuracy_metric_choice: str):
     """
     Returns training_id, seed, epoch_no, validation accuracy for seed 1-200 in experiment 3 for the specified epoch. 
     """
 
     return (
         supabase.from_("training_run")
-        .select("seed, training_result_convergence(epoch_no, validation_accuracy)")
+        .select(f"seed, training_result_convergence(epoch_no, {accuracy_metric_choice})")
         .eq("training_result_convergence.epoch_no", epoch)
         .eq("experiment_no", 3)
         .order("seed", desc=False)
