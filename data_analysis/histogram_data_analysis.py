@@ -79,9 +79,9 @@ elif accuracy_choice == "best_epoch":
                 print(non_converged_seeds)
                 print(f"Number of included seeds: {len(converged_seeds_data)}")
 
-            list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data if f"{performance_metric_choice}" in row])
+            list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in converged_seeds_data if f"{performance_metric_choice}" in row])
 
-        if (best_epoch_definition == "max accuracy epoch"):
+        elif (best_epoch_definition == "max accuracy epoch"):
             column_name = EXPERIMENT_3_MAX_COLUMN_PREFIX + performance_metric_choice
             result_epoch_data = query_experiment_3_max_accuracies(supabase, column_name)
             list_accuracy_data = np.array([row[column_name] for row in result_epoch_data.data if column_name in row])
@@ -91,6 +91,9 @@ elif accuracy_choice == "best_epoch":
         list_accuracy_data = np.array([row["max"] for row in result_epoch_data.data if "max" in row])
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
+
+print(list_accuracy_data)
+print(f"Number of seeds in the analysed: {len(list_accuracy_data)}")
 
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)
