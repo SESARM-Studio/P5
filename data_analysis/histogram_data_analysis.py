@@ -93,7 +93,7 @@ if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
 
 print(list_accuracy_data)
-print(f"Number of seeds in the analysed: {len(list_accuracy_data)}")
+print(f"Number of seeds in the analysis: {len(list_accuracy_data)}")
 
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)
