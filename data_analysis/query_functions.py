@@ -1,3 +1,5 @@
+from enum import Enum
+
 from dotenv import load_dotenv
 from functools import lru_cache
 import os
@@ -7,9 +9,13 @@ EXPERIMENT_1_SEED_UPPER_BOUND = 200
 
 FIRST_ROW = 0
 
-FIRST_EXPERIMENT_NO = 1
-SECOND_EXPERIMENT_NO = 2
-THIRD_EXPERIMENT_NO = 3
+class ExperimentChoice(Enum):
+    FIRST_EXPERIMENT_NO = 1
+    SECOND_EXPERIMENT_NO = 2
+    THIRD_EXPERIMENT_NO = 3
+
+
+
 
 def create_supabase_connection():
     # Load environment variables from .env
@@ -107,7 +113,7 @@ def query_epoch_accuracies_experiment_3(supabase, epoch):
         .execute()
     )
 def query_training_result_experiment(supabase, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         response = (
             supabase.table("training_result_convergence")
             .select("*")
@@ -131,7 +137,7 @@ def query_training_result_experiment(supabase, experiment_no):
         return data
 
 def query_distinct_training_epoch_no(supabase, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         response = (
             supabase.table("distinct_training_result_convergence_epoch_no")
             .select("*")
@@ -146,15 +152,26 @@ def query_distinct_training_epoch_no(supabase, experiment_no):
 
     return response.data
 
-def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
-        response = (
-            supabase.table("training_result_convergence")
-            .select("*")
-            .eq("epoch_no", epoch)
-            .execute()
-        )
-        return response.data
+def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no, need_seed: bool = False):
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
+        if (need_seed == False):
+            response = (
+                    supabase.table("training_result_convergence")
+                    .select("*")
+                    .eq("epoch_no", epoch)
+                    .execute()
+                    )
+            return response.data
+        elif (need_seed == True):
+            response = (
+                    supabase.table("training_result_convergence")
+                    .select("training_run(seed), epoch_no, test_accuracy, validation_accuracy, training_accuracy, validation_loss, training_loss, test_loss")
+                    .eq("epoch_no", epoch)
+                    .order("training_run(seed)", desc=False)
+                    .execute()
+                    )
+            return response.data
+
     else:
         response = (
             supabase.table("training_run")
@@ -172,9 +189,17 @@ def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
 
         return data
 
+def query_training_min_loss_epoch_accurcies(supabase):
+    response = (
+        supabase.table("exp3_converged")
+        .select("*")
+        .execute()
+    )
+
+    return response
 
 def query_training_best_accuracies_experiment(supabase, experiment_no):
-    if experiment_no == THIRD_EXPERIMENT_NO:
+    if experiment_no == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         exit("Best accuracy only implemented for EXP1-2 currently")
     else:
         response = (
@@ -183,7 +208,9 @@ def query_training_best_accuracies_experiment(supabase, experiment_no):
             .eq("experiment_no", experiment_no)
             .execute()
         )
+
         return response
+
 def query_training_converged_epochs(supabase, tolerance, required_consecutive_passes):
     """
     The function calculates the convergence epoch of each seed in table training_result_convergence,
@@ -234,3 +261,16 @@ def query_training_converged_epochs(supabase, tolerance, required_consecutive_pa
                     break
 
     return seed_converged_epoch
+
+
+def query_experiment_3_max_accuracies(supabase: Client, column_name: str):
+
+    response = (
+        supabase.table("exp3_max")
+        .select(column_name)
+        .eq("experiment_no", 3)
+        .execute()
+    )
+
+    return response
+

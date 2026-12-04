@@ -5,33 +5,95 @@ from scipy.stats import skewnorm
 from prompt_functions import *
 
 HISTOGRAM_BINS = 20
+EXPERIMENT_3_MAX_COLUMN_PREFIX = "max_"
 
 supabase = create_supabase_connection()
 
 # Prompt user for input
-experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
+experiment_choice = prompt_user(ExperimentChoice.FIRST_EXPERIMENT_NO.value, ExperimentChoice.THIRD_EXPERIMENT_NO.value)
+
+# number of seeds
+seeds_amount: int
+match experiment_choice:
+    case ExperimentChoice.FIRST_EXPERIMENT_NO.value | ExperimentChoice.THIRD_EXPERIMENT_NO.value:
+        seeds_amount = 200
+    case ExperimentChoice.SECOND_EXPERIMENT_NO.value:
+        seeds_amount = 300
+
 accuracy_choice = prompt_choose_accuracy()
+
+performance_metric_choice: str
+# Prompt user for the performance metric (e.g validation loss or test accuracy)
+if ((experiment_choice == ExperimentChoice.THIRD_EXPERIMENT_NO.value) and (accuracy_choice == "best_epoch")):
+    performance_metric_choice = prompt_user_accuracy_metric()
+else:
+    performance_metric_choice = prompt_user_performance_metric(experiment_choice)
+
 
 # Query the database to get a list of dictionaries with epochs number
 result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)
 list_epochs_no = [row["epoch_no"] for row in result_epochs_no_query if "epoch_no" in row]
 last_epoch = max(list_epochs_no)
 
-# Retrieve the data from a specific experiment using our query functions from query_functions.py
-result_last_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
-result_best_epoch_accuracies = query_training_best_accuracies_experiment(supabase, experiment_choice)
-
-# Prompt user for the performance metric (e.g validation loss or test accuracy)
-performance_metric_choice = prompt_user_performance_metric(experiment_choice)
-
-# result_last_epoch_accuracies or result_best_epoch_accuracies contains a list of each row as a dictionary,
+# Retrieve the data from a specific experiment using our query functions from query_functions.py 
+# where result_epoch_data contains a list of each row as a dictionary,
 # this makes it into a numpy array of just the accuracies.
 if accuracy_choice == "last_epoch":
-    list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+    result_epoch_data = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
+    list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data if f"{performance_metric_choice}" in row])
 elif accuracy_choice == "best_epoch":
-    list_accuracy_data = np.array([row["max"] for row in result_best_epoch_accuracies.data if "max" in row])
+    if experiment_choice == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
+        best_epoch_definition = prompt_define_best_epoch()
+
+        if best_epoch_definition == "min loss epoch":
+            result_epoch_data = query_training_min_loss_epoch_accurcies(supabase)
+            list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data.data if f"{performance_metric_choice}" in row])
+        elif best_epoch_definition == "convergence epoch":
+            tolerance, passes = prompt_define_convergence()
+            seed_converged_epochs = query_training_converged_epochs(supabase, tolerance, passes)
+
+            # Contains a dictionary {seed: S, performance_metric_choice: X} for each seed that converged
+            converged_seeds_data = [] 
+
+            non_converged_seeds = [] # Contains the seeds that did not converge
+            for seed in seed_converged_epochs:
+                if (seed_converged_epochs[seed] == None):
+                    non_converged_seeds.append(seed)
+
+            # Retrieve data for epochs that converged and exclude the rest
+            for seed_no in range(1, seeds_amount+1):
+                if seed_no not in non_converged_seeds:
+                    result_epoch_data = query_training_epoch_accuracies_experiment(
+                        supabase=supabase,
+                        epoch=seed_converged_epochs[seed_no], 
+                        experiment_no=experiment_choice,
+                        need_seed=True
+                        )
+
+                    # Get index of dictionary for current seed
+                    seed_index = next((index for (index, row) in enumerate(result_epoch_data) if row['training_run']['seed'] == seed_no), None)
+                    converged_seeds_data.append({'seed': seed_no, performance_metric_choice: result_epoch_data[seed_index][performance_metric_choice]})
+
+            if (len(non_converged_seeds) > 0):
+                print(f"{performance_metric_choice} for the followings {len(non_converged_seeds)} seeds will not be included as they did not converge given the provided converge parameters")
+                print(non_converged_seeds)
+                print(f"Number of included seeds: {len(converged_seeds_data)}")
+
+            list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in converged_seeds_data if f"{performance_metric_choice}" in row])
+
+        elif (best_epoch_definition == "max accuracy epoch"):
+            column_name = EXPERIMENT_3_MAX_COLUMN_PREFIX + performance_metric_choice
+            result_epoch_data = query_experiment_3_max_accuracies(supabase, column_name)
+            list_accuracy_data = np.array([row[column_name] for row in result_epoch_data.data if column_name in row])
+        
+    else:
+        result_epoch_data = query_training_best_accuracies_experiment(supabase, experiment_choice)
+        list_accuracy_data = np.array([row["max"] for row in result_epoch_data.data if "max" in row])
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
+
+print(list_accuracy_data)
+print(f"Number of seeds in the analysis: {len(list_accuracy_data)}")
 
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)
