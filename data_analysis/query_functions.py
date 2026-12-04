@@ -89,6 +89,14 @@ def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
             data.extend(response.data[i]['training_result'])
 
         return data
+    elif experiment_no == 6:
+        response = (
+            supabase.table("exp2_max_accuracy")
+            .select("max")
+            .eq("experiment_no", 2)
+            .execute()
+        )
+        return response
     else:
         response = (
             supabase.table("training_run")
@@ -110,6 +118,26 @@ def query_training_epoch_accuracies_experiment(supabase, epoch, experiment_no):
 def query_training_best_accuracies_experiment(supabase, experiment_no):
     if experiment_no == THIRD_EXPERIMENT_NO:
         exit("Best accuracy only implemented for EXP1-2 currently")
+    elif experiment_no == 5:
+        print(f"Input seed")
+        seed_start = int(input("Seed: "))
+
+        response = (
+            supabase.table("exp2_max_accuracy")
+            .select("max")
+            .gte("seed", seed_start)
+            .lte("seed", seed_start + 28)
+            .execute()
+        )
+        return response
+    elif experiment_no == 6:
+        response = (
+            supabase.table("exp2_max_accuracy")
+            .select("max")
+            .eq("experiment_no", 2)
+            .execute()
+        )
+        return response
     else:
         response = (
             supabase.table("exp2_max_accuracy")

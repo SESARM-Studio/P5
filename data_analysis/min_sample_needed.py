@@ -3,7 +3,9 @@ import heapq
 from query_functions import *
 from prompt_functions import *
 from scipy.stats import skewnorm
-from scipy.stats import skew
+from scipy.stats import norm
+import pyperclip
+
 
 def bernoulli_trial(success_probability, confidence):
     min_sample_size = np.ceil(np.log(1-confidence) / np.log(1-success_probability))
@@ -13,6 +15,7 @@ supabase = create_supabase_connection()
 
 # Prompt user for input
 experiment_choice = prompt_user(FIRST_EXPERIMENT_NO, THIRD_EXPERIMENT_NO)
+accuracy_choice = prompt_choose_accuracy()
 
 # Query the database to get a list of dictionaries with epochs number
 result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)
@@ -21,40 +24,55 @@ last_epoch = max(list_epochs_no)
 
 # Retrieve the data from a specific experiment using our query functions from query_functions.py
 result_last_epoch_accuracies = query_training_epoch_accuracies_experiment(supabase, last_epoch, experiment_choice)
+result_best_epoch_accuracies = query_training_best_accuracies_experiment(supabase, experiment_choice)
+
 
 # Prompt user for the performance metric (e.g validation loss or test accuracy)
 performance_metric_choice = prompt_user_performance_metric(experiment_choice)
 
+
+
 # result_last_epoch_accuracies contains a list of each row as a dictionary, this makes it into a numpy array of just the accuracies.
-list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+if accuracy_choice == "last_epoch":
+    list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_last_epoch_accuracies if f"{performance_metric_choice}" in row])
+elif accuracy_choice == "best_epoch":
+    list_accuracy_data = np.array([row["max"] for row in result_best_epoch_accuracies.data if "max" in row])
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
+
+if experiment_choice == 6:
+    rng = np.random.default_rng(1)
+    for i in range(100):
+        subset = rng.choice(list_accuracy_data, size=29, replace=False)
+        print(str(max(subset)).replace(".", ","))
+
+    exit(0)
 
 # Calculate basic data analysis values
 min_accuracy = min(list_accuracy_data)
 max_accuracy = max(list_accuracy_data)
 empirical_mean = np.mean(list_accuracy_data)
 empirical_std = np.std(list_accuracy_data)
-empirical_skew = skew(list_accuracy_data)
+#empirical_skew = skew(list_accuracy_data)
+pyperclip.copy(str(max_accuracy).replace(".", ","))
 
 print(" --- Empirical based on results ---")
 print(f"Minimum {performance_metric_choice}:", min_accuracy)
 print(f"Maximum {performance_metric_choice}:", max_accuracy)
 print("Empirical mean:", round(empirical_mean,2))
 print("Empirical std:", round(empirical_std,2))
-print("Empirical skew:", round(empirical_skew,2))
+#print("Empirical skew:", round(empirical_skew,2))
 
-print("\n ---Estimated based on skew normal PDF ---")
+print("\n ---Estimated based on normal PDF ---")
 
 # Use scipy's skewnorm to calculate shape, loc and scale and calculate basic data analysis values
-shape, loc, scale = skewnorm.fit(list_accuracy_data)
-estimated_skew = skewnorm.stats(shape, loc, scale, moments='s')
-estimated_mean = skewnorm.mean(shape, loc, scale)
-estimated_std = skewnorm.std(shape, loc, scale)
+loc, scale = norm.fit(list_accuracy_data)
+estimated_mean = norm.mean(loc, scale)                 # = loc
+estimated_std = norm.std(loc, scale)                   # = scale
 
 print("Estimated mean:", round(estimated_mean,2))
 print("Estimated std:", round(estimated_std,2))
-print("Estimated skew:", round(estimated_skew,2))
+#print("Estimated skew:", round(estimated_skew,2))
 
 print("\n --- Data analysis based on both empirical and estimated ---")
 top_x_percent = float(input("What top x percent should the seeds lie in: "))
@@ -66,7 +84,7 @@ complement_top_x_decimal = 1.0-top_x_decimal
 numpy_empirical_lowbound = np.percentile(list_accuracy_data, complement_top_x_percent) # Takes into account the distribution of data.
 interpolated_lowbound = (max_accuracy-min_accuracy) * (complement_top_x_decimal) + min_accuracy # Assumes the data is uniformly distributed.
 # Estimates the lower bound using the Percent Point Function (ppf) which calculates the value of the percentile. It works left to right, that is why its the complement.
-estimated_lowbound = skewnorm.ppf(complement_top_x_decimal, shape, loc, scale) 
+estimated_lowbound = norm.ppf(complement_top_x_decimal, loc, scale)
 
 num_top_seeds = int(len(list_accuracy_data) * top_x_decimal)
 top_seed_accuracies = heapq.nlargest(num_top_seeds, list_accuracy_data) # Make a list containing the accuracies of the top x seeds.

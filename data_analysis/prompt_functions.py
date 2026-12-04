@@ -5,7 +5,7 @@ def prompt_user(first_experiment_no, last_experiment_no):
         for i in range(first_experiment_no, last_experiment_no+1):
             print(f"EX{str(i)} ({str(i)})")
         experiment_choice = int(input("Choice: "))
-        if experiment_choice < first_experiment_no or experiment_choice > last_experiment_no +1:
+        if experiment_choice < first_experiment_no or experiment_choice > last_experiment_no +3:
             print("Invalid input.")
         else:
             valid_input = True

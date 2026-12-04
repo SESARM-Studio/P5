@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from query_functions import *
-from scipy.stats import skewnorm
+from scipy.stats import skewnorm, norm
 from prompt_functions import *
 
 HISTOGRAM_BINS = 20
@@ -50,10 +50,10 @@ print("std:", round(std,2))
 
 # Create points from min to max with stepsize and calculate the y-values according to Skew-Normal Distribution
 plotting_stepsize = (max_accuracy - min_accuracy) / 100 # The stepsize for the np.arange x-values for the pdf
-plotting_sidestep = (max_accuracy - min_accuracy) / 10  # The size of the sidestep for the purpose of making a clean plot 
-graph_xpdf = np.arange(min_accuracy-plotting_sidestep, max_accuracy+plotting_sidestep, plotting_stepsize)
-shape, loc, scale = skewnorm.fit(list_accuracy_data)
-graph_ypdf = skewnorm.pdf(graph_xpdf, shape, loc, scale)
+plotting_sidestep = (max_accuracy - min_accuracy) / 10 # The size of the sidestep for the purpose of making a clean plot
+graph_xpdf = np.arange(min_accuracy-plotting_sidestep, max_accuracy+plotting_sidestep +0.5, plotting_stepsize)
+loc, scale = norm.fit(list_accuracy_data)
+graph_ypdf = norm.pdf(graph_xpdf, loc, scale)
 fig, ax = plt.subplots()
 
 # Plot the histogram
@@ -71,6 +71,6 @@ ax.plot(list_accuracy_data, y_zeroes, **plot_style)
 ax.set_xlabel(f"{performance_metric_choice}")
 ax.set_ylabel("Density")
 
-plt.title(f"Experiment {experiment_choice} - Histogram")
+plt.title(f"Experiment {experiment_choice} best epoch - Histogram")
 
 plt.show()
