@@ -47,14 +47,31 @@ def prompt_user_performance_metric(experiment_choice):
             print("---------------------------Invalid input---------------------------")
     return performance_metric_choice
 
+def prompt_user_accuracy_metric():
+    valid_input = False
+    print("Write the name of the accuracy metric you want to make a data analysis of")
+    while valid_input == False:
+        print(f"test_accuracy")
+        print(f"validation_accuracy")
+        print(f"training_accuracy")
+        performance_metric_choice = str(input("Choice: "))
+        if (performance_metric_choice == "test_accuracy" or performance_metric_choice == "validation_accuracy" or
+            performance_metric_choice == "training_accuracy"
+        ):
+            valid_input = True
+        else:
+            print("---------------------------Invalid input---------------------------")
+    return performance_metric_choice
+
 def prompt_define_best_epoch():
     valid_input = False
     print("Write the name of how the best epoch is defined")
     while valid_input == False:
-        print("min loss")
+        print("min loss epoch")
         print("convergence")
+        print("max accuracy epoch")
         best_epoch_choice = str(input("Choice: "))
-        if best_epoch_choice == "min loss" or best_epoch_choice == "convergence":
+        if best_epoch_choice == "min loss" or best_epoch_choice == "convergence"  or best_epoch_choice == "max accuracy epoch":
             valid_input = True
         else:
             print("---------------------------Invalid input---------------------------")

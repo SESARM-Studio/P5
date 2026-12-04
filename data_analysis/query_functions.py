@@ -176,3 +176,16 @@ def query_training_converged_epochs(supabase, tolerance, required_consecutive_pa
                     break
 
     return seed_converged_epoch
+
+
+def query_experiment_3_max_accuracies(supabase: Client, column_name: str):
+
+    response = (
+        supabase.table("exp3_max")
+        .select(column_name)
+        .eq("experiment_no", 3)
+        .execute()
+    )
+
+    return response
+

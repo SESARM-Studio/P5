@@ -5,6 +5,7 @@ from scipy.stats import skewnorm
 from prompt_functions import *
 
 HISTOGRAM_BINS = 20
+EXPERIMENT_3_MAX_COLUMN_PREFIX = "max_"
 
 supabase = create_supabase_connection()
 
@@ -19,11 +20,15 @@ match experiment_choice:
     case ExperimentChoice.SECOND_EXPERIMENT_NO.value:
         seeds_amount = 300
 
-
-# Prompt user for the performance metric (e.g validation loss or test accuracy)
-performance_metric_choice = prompt_user_performance_metric(experiment_choice)
-
 accuracy_choice = prompt_choose_accuracy()
+
+performance_metric_choice: str
+# Prompt user for the performance metric (e.g validation loss or test accuracy)
+if ((experiment_choice == ExperimentChoice.THIRD_EXPERIMENT_NO.value) and (accuracy_choice == "best_epoch")):
+    performance_metric_choice = prompt_user_accuracy_metric()
+else:
+    performance_metric_choice = prompt_user_performance_metric(experiment_choice)
+
 
 # Query the database to get a list of dictionaries with epochs number
 result_epochs_no_query = query_distinct_training_epoch_no(supabase, experiment_choice)
@@ -70,10 +75,17 @@ elif accuracy_choice == "best_epoch":
                     converged_seeds_data.append({'seed': seed_no, performance_metric_choice: result_epoch_data[seed_index][performance_metric_choice]})
 
             if (len(non_converged_seeds) > 0):
-                print(f"{performance_metric_choice} for the followings seeds will not be included as they did not converge given the provided converge parameters")
+                print(f"{performance_metric_choice} for the followings {len(non_converged_seeds)} seeds will not be included as they did not converge given the provided converge parameters")
                 print(non_converged_seeds)
+                print(f"Number of included seeds: {len(converged_seeds_data)}")
 
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data if f"{performance_metric_choice}" in row])
+
+        if (best_epoch_definition == "max accuracy epoch"):
+            column_name = EXPERIMENT_3_MAX_COLUMN_PREFIX + performance_metric_choice
+            result_epoch_data = query_experiment_3_max_accuracies(supabase, column_name)
+            list_accuracy_data = np.array([row[column_name] for row in result_epoch_data.data if column_name in row])
+        
     else:
         result_epoch_data = query_training_best_accuracies_experiment(supabase, experiment_choice)
         list_accuracy_data = np.array([row["max"] for row in result_epoch_data.data if "max" in row])
