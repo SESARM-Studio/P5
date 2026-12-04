@@ -68,10 +68,10 @@ def prompt_define_best_epoch():
     print("Write the name of how the best epoch is defined")
     while valid_input == False:
         print("min loss epoch")
-        print("convergence")
+        print("convergence epoch")
         print("max accuracy epoch")
         best_epoch_choice = str(input("Choice: "))
-        if best_epoch_choice == "min loss" or best_epoch_choice == "convergence"  or best_epoch_choice == "max accuracy epoch":
+        if best_epoch_choice == "min loss epoch" or best_epoch_choice == "convergence epoch"  or best_epoch_choice == "max accuracy epoch":
             valid_input = True
         else:
             print("---------------------------Invalid input---------------------------")

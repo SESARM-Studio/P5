@@ -45,10 +45,10 @@ elif accuracy_choice == "best_epoch":
     if experiment_choice == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         best_epoch_definition = prompt_define_best_epoch()
 
-        if best_epoch_definition == "min loss":
+        if best_epoch_definition == "min loss epoch":
             result_epoch_data = query_training_min_loss_epoch_accurcies(supabase)
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data.data if f"{performance_metric_choice}" in row])
-        elif best_epoch_definition == "convergence":
+        elif best_epoch_definition == "convergence epoch":
             tolerance, passes = prompt_define_convergence()
             seed_converged_epochs = query_training_converged_epochs(supabase, tolerance, passes)
 
