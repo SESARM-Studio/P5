@@ -34,10 +34,10 @@ def kendalls_tau_b(list_a, list_b):
     ties_second = 0
 
     # Compare each unique pair of elements and find concordant, discordant, and tied pairs for Kendall's tau-b
-    for elem_list_a in range(elements - 1):
-        for elem_list_b in range(i + 1, elements):
-            item1_order = compare(list_a[elem_list_a], list_a[elem_list_b])
-            item2_order = compare(list_b[elem_list_a], list_b[elem_list2_b])
+    for idx1 in range(elements - 1):
+        for idx2 in range(idx1 + 1, elements):
+            item1_order = compare(list_a[idx1], list_a[idx2])
+            item2_order = compare(list_b[idx1], list_b[idx2])
 
             if item1_order == EQUAL and item2_order == EQUAL:
                 continue
@@ -59,7 +59,7 @@ def kendalls_tau_b(list_a, list_b):
     return (concordant - discordant) / denominator
 
 
-def kendalls_tau_b_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice):
+def kendalls_tau_b_between_specific_epochs(epoch_number_a: int, epoch_number_b: int, data_flag: Choice, accuracy_metric_choice: str = None):
     """
     Returns kendalls tau for all seeds between two specified epochs, epoch_number_a and epoch_number_a.\n
     --------------
@@ -97,9 +97,9 @@ def kendalls_tau_b_between_specific_epochs(epoch_number_a: int, epoch_number_b: 
 
         case Choice.EXPERIMENT_3:
             training_result_table_name = "training_result_convergence"
-            accuracy_column_name = "validation_accuracy"
-            result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_number_a)
-            result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_number_b)
+            accuracy_column_name = accuracy_metric_choice
+            result_epoch_data_a = query_epoch_accuracies_experiment_3(supabase, epoch_number_a, accuracy_metric_choice)
+            result_epoch_data_b = query_epoch_accuracies_experiment_3(supabase, epoch_number_b, accuracy_metric_choice)
 
 
 
