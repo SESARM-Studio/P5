@@ -8,8 +8,8 @@ from typing import Callable
 
 EXPERIMENT_3_MAX_COLUMN_PREFIX = "max_"
 
-def bernoulli_trial(success_probability, confidence):
-    min_sample_size = np.ceil(np.log(1-confidence) / np.log(1-success_probability))
+def bernoulli_trial(success_probability, target_probability):
+    min_sample_size = np.ceil(np.log(1-target_probability) / np.log(1-success_probability))
     return min_sample_size
 
 supabase = create_supabase_connection()
@@ -165,9 +165,9 @@ print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% ba
 print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% by taking {'highest' if loss_flag==True else 'lowest'} value of {'bottom' if loss_flag==True else 'top'} {num_seeds} results: {round(empirical_bound,2)}")
 print(f"Estimated {desired_bound} bound of {desired_bound_range} {x_percent}%: {round(estimated_bound,2)}")
 
-confidence_level_percent = float(input("Calculating min sample size needed. What should the confidence level be as x%: "))
-confidence_level_decimal = confidence_level_percent/100
+target_probability_percent = float(input("Calculating min sample size needed. What should the target probability be as x%: "))
+target_probability_decimal = target_probability_percent/100
 
-min_sample_size = bernoulli_trial(x_decimal, confidence_level_decimal)
+min_sample_size = bernoulli_trial(x_decimal, target_probability_decimal)
 
-print(f"You need to do atleast {min_sample_size} trials to, with a {confidence_level_percent}% confidence, get a seed within the {desired_bound_range} {x_percent}% of seeds")
+print(f"You need to do atleast {min_sample_size} trials to, with a {target_probability_percent}% target probability, get a seed within the {desired_bound_range} {x_percent}% of seeds")
