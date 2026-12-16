@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from query_functions import *
-from scipy.stats import skewnorm
+from scipy.stats import norm
 from prompt_functions import *
 
 HISTOGRAM_BINS = 20
@@ -92,7 +92,6 @@ elif accuracy_choice == "best_epoch":
 if performance_metric_choice.endswith("accuracy"):
     list_accuracy_data *= 100 # Multiply decimal values to become percentage values, but only for accuracies, not loss
 
-print(list_accuracy_data)
 print(f"Number of seeds in the analysis: {len(list_accuracy_data)}")
 
 min_accuracy = min(list_accuracy_data)
@@ -110,12 +109,12 @@ print(f"Maximum {performance_metric_choice}:", max_accuracy)
 print("Mean:", round(mean,2))
 print("std:", round(std,2))
 
-# Create points from min to max with stepsize and calculate the y-values according to Skew-Normal Distribution
+# Create points from min to max with stepsize and calculate the y-values according to Normal Distribution
 plotting_stepsize = (max_accuracy - min_accuracy) / 100 # The stepsize for the np.arange x-values for the pdf
 plotting_sidestep = (max_accuracy - min_accuracy) / 10  # The size of the sidestep for the purpose of making a clean plot 
 graph_xpdf = np.arange(min_accuracy-plotting_sidestep, max_accuracy+plotting_sidestep, plotting_stepsize)
-shape, loc, scale = skewnorm.fit(list_accuracy_data)
-graph_ypdf = skewnorm.pdf(graph_xpdf, shape, loc, scale)
+shape, loc = norm.fit(list_accuracy_data)
+graph_ypdf = norm.pdf(graph_xpdf, shape, loc)
 fig, ax = plt.subplots()
 
 # Plot the histogram

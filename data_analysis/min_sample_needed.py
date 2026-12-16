@@ -2,7 +2,7 @@ import numpy as np
 import heapq
 from query_functions import *
 from prompt_functions import *
-from scipy.stats import skewnorm
+from scipy.stats import norm
 from scipy.stats import skew
 from typing import Callable
 
@@ -115,13 +115,13 @@ print("Empirical mean:", round(empirical_mean,2))
 print("Empirical std:", round(empirical_std,2))
 print("Empirical skew:", round(empirical_skew,2))
 
-print("\n ---Estimated based on skew normal PDF ---")
+print("\n ---Estimated based on normal PDF ---")
 
-# Use scipy's skewnorm to calculate shape, loc and scale and calculate basic data analysis values
-shape, loc, scale = skewnorm.fit(list_accuracy_data)
-estimated_skew = skewnorm.stats(shape, loc, scale, moments='s')
-estimated_mean = skewnorm.mean(shape, loc, scale)
-estimated_std = skewnorm.std(shape, loc, scale)
+# Use scipy's norm to calculate shape, loc and scale and calculate basic data analysis values
+shape, loc = norm.fit(list_accuracy_data)
+estimated_skew = norm.stats(shape, loc, moments='s')
+estimated_mean = norm.mean(shape, loc)
+estimated_std = norm.std(shape, loc)
 
 print("Estimated mean:", round(estimated_mean,2))
 print("Estimated std:", round(estimated_std,2))
@@ -147,7 +147,7 @@ numpy_empirical_bound = np.percentile(list_accuracy_data, utilised_percent) # Ta
 interpolated_bound = (max_accuracy-min_accuracy) * (utilised_decimal) + min_accuracy # Assumes the data is uniformly distributed.
 
 # Estimates the lower bound using the Percent Point Function (ppf) which calculates the value of the percentile. It works left to right, that is why its the complement.
-estimated_bound = skewnorm.ppf(utilised_decimal, shape, loc, scale) 
+estimated_bound = norm.ppf(utilised_decimal, shape, loc) 
 
 num_seeds = int(len(list_accuracy_data) * x_decimal)
 top_seed_accuracies = sorting_method(num_seeds, list_accuracy_data) # Make a list containing the accuracies of the top x seeds.
