@@ -6,6 +6,8 @@ from scipy.stats import norm
 from scipy.stats import skew
 from typing import Callable
 
+EXPERIMENT_3_MAX_COLUMN_PREFIX = "max_"
+
 def bernoulli_trial(success_probability, confidence):
     min_sample_size = np.ceil(np.log(1-confidence) / np.log(1-success_probability))
     return min_sample_size
@@ -47,10 +49,10 @@ elif accuracy_choice == "best_epoch":
     if experiment_choice == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         best_epoch_definition = prompt_define_best_epoch()
 
-        if best_epoch_definition == "min loss":
+        if best_epoch_definition == "min loss epoch":
             result_epoch_data = query_training_min_loss_epoch_accurcies(supabase)
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data.data if f"{performance_metric_choice}" in row])
-        elif best_epoch_definition == "convergence":
+        elif best_epoch_definition == "convergence epoch":
             tolerance, passes = prompt_define_convergence()
             seed_converged_epochs = query_training_converged_epochs(supabase, tolerance, passes)
 
@@ -81,6 +83,11 @@ elif accuracy_choice == "best_epoch":
                 print(non_converged_seeds)
 
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data if f"{performance_metric_choice}" in row])
+        
+        elif (best_epoch_definition == "max accuracy epoch"):
+            column_name = EXPERIMENT_3_MAX_COLUMN_PREFIX + performance_metric_choice
+            result_epoch_data = query_experiment_3_max_accuracies(supabase, column_name)
+            list_accuracy_data = np.array([row[column_name] for row in result_epoch_data.data if column_name in row])
     else:
         result_epoch_data = query_training_best_accuracies_experiment(supabase, experiment_choice)
         list_accuracy_data = np.array([row["max"] for row in result_epoch_data.data if "max" in row])
@@ -164,6 +171,3 @@ confidence_level_decimal = confidence_level_percent/100
 min_sample_size = bernoulli_trial(x_decimal, confidence_level_decimal)
 
 print(f"You need to do atleast {min_sample_size} trials to, with a {confidence_level_percent}% confidence, get a seed within the {desired_bound_range} {x_percent}% of seeds")
-
-
-
