@@ -155,7 +155,7 @@ empirical_bound = sorted(top_seed_accuracies)[-1] # Sort the list of accuracies 
 
 print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% calculated on range from {min_accuracy} to {max_accuracy}: {round(interpolated_bound,2)} ")
 print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% based on numpy's percentile function: {round(numpy_empirical_bound,2)}")
-print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% by taking {"highest" if loss_flag==True else "lowest"} value of {"bottom" if loss_flag==True else "top"} {num_seeds} results: {round(empirical_bound,2)}")
+print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% by taking {'highest' if loss_flag==True else 'lowest'} value of {'bottom' if loss_flag==True else 'top'} {num_seeds} results: {round(empirical_bound,2)}")
 print(f"Estimated {desired_bound} bound of {desired_bound_range} {x_percent}%: {round(estimated_bound,2)}")
 
 confidence_level_percent = float(input("Calculating min sample size needed. What should the confidence level be as x%: "))
