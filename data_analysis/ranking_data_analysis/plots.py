@@ -75,6 +75,7 @@ def plot_seed_rank_positions_across_epochs(seed_rank_positions: List[List[dict]]
   plt.xlabel("Epoch")
   plt.ylabel(y_axis_label + "-based rank")
   plt.yticks(list(range(min_rank, max_rank, Y_AXIS_RANK_TICKS_INCREMENT))) # y-value increments listed on y-axis
+  plt.grid()
   plt.show()
 
 

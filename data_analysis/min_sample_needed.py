@@ -2,12 +2,14 @@ import numpy as np
 import heapq
 from query_functions import *
 from prompt_functions import *
-from scipy.stats import skewnorm
+from scipy.stats import norm
 from scipy.stats import skew
 from typing import Callable
 
-def bernoulli_trial(success_probability, confidence):
-    min_sample_size = np.ceil(np.log(1-confidence) / np.log(1-success_probability))
+EXPERIMENT_3_MAX_COLUMN_PREFIX = "max_"
+
+def bernoulli_trial(success_probability, target_probability):
+    min_sample_size = np.ceil(np.log(1-target_probability) / np.log(1-success_probability))
     return min_sample_size
 
 supabase = create_supabase_connection()
@@ -47,10 +49,10 @@ elif accuracy_choice == "best_epoch":
     if experiment_choice == ExperimentChoice.THIRD_EXPERIMENT_NO.value:
         best_epoch_definition = prompt_define_best_epoch()
 
-        if best_epoch_definition == "min loss":
+        if best_epoch_definition == "min loss epoch":
             result_epoch_data = query_training_min_loss_epoch_accurcies(supabase)
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data.data if f"{performance_metric_choice}" in row])
-        elif best_epoch_definition == "convergence":
+        elif best_epoch_definition == "convergence epoch":
             tolerance, passes = prompt_define_convergence()
             seed_converged_epochs = query_training_converged_epochs(supabase, tolerance, passes)
 
@@ -81,6 +83,11 @@ elif accuracy_choice == "best_epoch":
                 print(non_converged_seeds)
 
             list_accuracy_data = np.array([row[f"{performance_metric_choice}"] for row in result_epoch_data if f"{performance_metric_choice}" in row])
+        
+        elif (best_epoch_definition == "max accuracy epoch"):
+            column_name = EXPERIMENT_3_MAX_COLUMN_PREFIX + performance_metric_choice
+            result_epoch_data = query_experiment_3_max_accuracies(supabase, column_name)
+            list_accuracy_data = np.array([row[column_name] for row in result_epoch_data.data if column_name in row])
     else:
         result_epoch_data = query_training_best_accuracies_experiment(supabase, experiment_choice)
         list_accuracy_data = np.array([row["max"] for row in result_epoch_data.data if "max" in row])
@@ -115,13 +122,13 @@ print("Empirical mean:", round(empirical_mean,2))
 print("Empirical std:", round(empirical_std,2))
 print("Empirical skew:", round(empirical_skew,2))
 
-print("\n ---Estimated based on skew normal PDF ---")
+print("\n ---Estimated based on normal PDF ---")
 
-# Use scipy's skewnorm to calculate shape, loc and scale and calculate basic data analysis values
-shape, loc, scale = skewnorm.fit(list_accuracy_data)
-estimated_skew = skewnorm.stats(shape, loc, scale, moments='s')
-estimated_mean = skewnorm.mean(shape, loc, scale)
-estimated_std = skewnorm.std(shape, loc, scale)
+# Use scipy's norm to calculate shape, loc and scale and calculate basic data analysis values
+shape, loc = norm.fit(list_accuracy_data)
+estimated_skew = norm.stats(shape, loc, moments='s')
+estimated_mean = norm.mean(shape, loc)
+estimated_std = norm.std(shape, loc)
 
 print("Estimated mean:", round(estimated_mean,2))
 print("Estimated std:", round(estimated_std,2))
@@ -147,7 +154,7 @@ numpy_empirical_bound = np.percentile(list_accuracy_data, utilised_percent) # Ta
 interpolated_bound = (max_accuracy-min_accuracy) * (utilised_decimal) + min_accuracy # Assumes the data is uniformly distributed.
 
 # Estimates the lower bound using the Percent Point Function (ppf) which calculates the value of the percentile. It works left to right, that is why its the complement.
-estimated_bound = skewnorm.ppf(utilised_decimal, shape, loc, scale) 
+estimated_bound = norm.ppf(utilised_decimal, shape, loc) 
 
 num_seeds = int(len(list_accuracy_data) * x_decimal)
 top_seed_accuracies = sorting_method(num_seeds, list_accuracy_data) # Make a list containing the accuracies of the top x seeds.
@@ -155,15 +162,12 @@ empirical_bound = sorted(top_seed_accuracies)[-1] # Sort the list of accuracies 
 
 print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% calculated on range from {min_accuracy} to {max_accuracy}: {round(interpolated_bound,2)} ")
 print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% based on numpy's percentile function: {round(numpy_empirical_bound,2)}")
-print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% by taking {"highest" if loss_flag==True else "lowest"} value of {"bottom" if loss_flag==True else "top"} {num_seeds} results: {round(empirical_bound,2)}")
+print(f"Empirical {desired_bound} bound of {desired_bound_range} {x_percent}% by taking {'highest' if loss_flag==True else 'lowest'} value of {'bottom' if loss_flag==True else 'top'} {num_seeds} results: {round(empirical_bound,2)}")
 print(f"Estimated {desired_bound} bound of {desired_bound_range} {x_percent}%: {round(estimated_bound,2)}")
 
-confidence_level_percent = float(input("Calculating min sample size needed. What should the confidence level be as x%: "))
-confidence_level_decimal = confidence_level_percent/100
+target_probability_percent = float(input("Calculating min sample size needed. What should the target probability be as x%: "))
+target_probability_decimal = target_probability_percent/100
 
-min_sample_size = bernoulli_trial(x_decimal, confidence_level_decimal)
+min_sample_size = bernoulli_trial(x_decimal, target_probability_decimal)
 
-print(f"You need to do atleast {min_sample_size} trials to, with a {confidence_level_percent}% confidence, get a seed within the {desired_bound_range} {x_percent}% of seeds")
-
-
-
+print(f"You need to do atleast {min_sample_size} trials to, with a {target_probability_percent}% target probability, get a seed within the {desired_bound_range} {x_percent}% of seeds")
