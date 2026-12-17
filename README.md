@@ -1,6 +1,6 @@
 # P5
 
-**VIGTIGT! Før pip skal der altid skrives uv**
+**IMPORTANT! 'uv' must be written before 'pip'**
 
 ## Setup:
 ### 1. Download uv:
